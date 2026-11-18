@@ -220,10 +220,11 @@ describe('sign-in layout', () => {
     await user.click(password)
     await user.paste('password-manager-fixture')
     expect(password).toHaveAttribute('type', 'password')
-    await user.click(
-      screen.getByRole('button', { name: 'Toggle password visibility' })
-    )
+    await user.click(screen.getByRole('button', { name: 'Show password' }))
     expect(password).toHaveAttribute('type', 'text')
+    expect(
+      screen.getByRole('button', { name: 'Hide password' })
+    ).toBeInTheDocument()
     expect(password).toHaveValue('password-manager-fixture')
   })
 

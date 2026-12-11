@@ -25,9 +25,10 @@ interface AnimateInViewProps {
   className?: string
   delay?: number
   threshold?: number
+  rootMargin?: string
   animation?: 'fade-up' | 'fade-in' | 'scale-in' | 'fade-left' | 'fade-right'
   once?: boolean
-  as?: 'div' | 'section' | 'li' | 'span'
+  as?: 'div' | 'section' | 'article' | 'li' | 'span'
 }
 
 export function AnimateInView(props: AnimateInViewProps) {
@@ -35,6 +36,7 @@ export function AnimateInView(props: AnimateInViewProps) {
     as: Tag = 'div',
     delay = 0,
     threshold = 0.15,
+    rootMargin = '0px 0px -40px 0px',
     animation = 'fade-up',
     once = true,
   } = props
@@ -46,9 +48,8 @@ export function AnimateInView(props: AnimateInViewProps) {
     if (!el) return
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mq.matches) {
+    if (mq.matches || typeof IntersectionObserver === 'undefined') {
       el.classList.remove('opacity-0')
-      el.classList.add(`landing-animate-${animation}`)
       return
     }
 
@@ -56,27 +57,41 @@ export function AnimateInView(props: AnimateInViewProps) {
       ([entry]) => {
         if (entry.isIntersecting) {
           el.classList.remove('opacity-0')
-          el.classList.add(`landing-animate-${animation}`)
+          if (!el.contains(document.activeElement)) {
+            el.classList.add(`landing-animate-${animation}`)
+          }
           if (once) observer.unobserve(el)
         } else if (!once) {
           el.classList.add('opacity-0')
           el.classList.remove(`landing-animate-${animation}`)
         }
       },
-      { threshold, rootMargin: '0px 0px -40px 0px' }
+      { threshold, rootMargin }
     )
 
+    const onMotionChange = () => {
+      if (!mq.matches) return
+      el.classList.remove('opacity-0', `landing-animate-${animation}`)
+      observer.disconnect()
+    }
+    mq.addEventListener('change', onMotionChange)
     observer.observe(el)
-    return () => observer.disconnect()
-  }, [threshold, once, animation])
+    return () => {
+      mq.removeEventListener('change', onMotionChange)
+      observer.disconnect()
+    }
+  }, [threshold, rootMargin, once, animation])
 
   return (
     <Tag
       ref={ref as never}
-      className={cn(
-        'opacity-0 will-change-[transform,opacity]',
-        props.className
-      )}
+      onFocusCapture={() => {
+        ref.current?.classList.remove(
+          'opacity-0',
+          `landing-animate-${animation}`
+        )
+      }}
+      className={cn('opacity-0 motion-reduce:opacity-100', props.className)}
       style={{ animationDelay: delay ? `${delay}ms` : undefined }}
     >
       {props.children}

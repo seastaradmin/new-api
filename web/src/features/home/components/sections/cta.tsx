@@ -20,6 +20,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { AnimateInView } from '@/components/animate-in-view'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -32,8 +33,16 @@ export function CTA(props: CTAProps) {
   const { t } = useTranslation()
 
   return (
-    <section className={cn('px-5 py-16 sm:px-8 md:py-20', props.className)}>
-      <div className='relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-[#103e8b] px-7 py-12 text-white sm:px-12 sm:py-16'>
+    <section
+      className={cn(
+        'shenlan-deferred-section px-5 py-16 sm:px-8 md:py-20',
+        props.className
+      )}
+    >
+      <AnimateInView
+        rootMargin='0px 0px 100px 0px'
+        className='relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-[#103e8b] px-7 py-12 text-white sm:px-12 sm:py-16'
+      >
         <div
           aria-hidden
           className='pointer-events-none absolute -top-44 -right-20 -z-10 size-[32rem] rounded-full border border-white/10 bg-blue-400/10'
@@ -70,7 +79,7 @@ export function CTA(props: CTAProps) {
             </Button>
           </div>
         </div>
-      </div>
+      </AnimateInView>
     </section>
   )
 }

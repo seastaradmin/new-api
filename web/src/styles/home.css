@@ -1,0 +1,194 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+.shenlan-hero-grid {
+  background-image:
+    linear-gradient(#3b82f610 1px, transparent 1px),
+    linear-gradient(90deg, #3b82f610 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 72% 32%, black, transparent 68%);
+}
+
+.shenlan-gradient-text {
+  background: linear-gradient(105deg, #155dfc 10%, #078dbb 50%, #155dfc 85%);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .shenlan-gradient-text {
+  background-image: linear-gradient(
+    105deg,
+    #60a5fa 10%,
+    #67e8f9 50%,
+    #60a5fa 85%
+  );
+}
+
+.shenlan-orbit::before {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  border-top-color: #38bdf8b3;
+  border-right-color: #3b82f633;
+  border-radius: inherit;
+  content: '';
+  filter: drop-shadow(0 0 5px #38bdf84d);
+}
+
+.shenlan-orbit::after {
+  position: absolute;
+  top: 15%;
+  left: 15%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 12px 3px #38bdf84d;
+  content: '';
+}
+
+/* Keep content in the DOM while the browser defers offscreen layout and paint. */
+.shenlan-deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 34rem;
+}
+
+.shenlan-feature-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.shenlan-feature-card::before {
+  position: absolute;
+  inset: 0 20% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #38bdf880, transparent);
+  content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shenlan-hero-copy > * {
+    animation: shenlan-arrive 650ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .shenlan-hero-copy > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .shenlan-hero-copy > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .shenlan-hero-copy > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .shenlan-hero-copy > :nth-child(5) {
+    animation-delay: 220ms;
+  }
+  .shenlan-hero-copy:focus-within > * {
+    animation: none;
+  }
+  .shenlan-hero-visual {
+    animation: shenlan-arrive 900ms 120ms cubic-bezier(0.16, 1, 0.3, 1)
+      backwards;
+  }
+  .shenlan-hero-glow {
+    animation: shenlan-glow 14s ease-in-out infinite alternate;
+  }
+  .shenlan-gradient-text {
+    animation: shenlan-spectrum 9s ease-in-out infinite alternate;
+  }
+  .shenlan-orbit {
+    animation: shenlan-orbit 32s linear infinite;
+  }
+  .shenlan-orbit-inner {
+    animation-duration: 24s;
+    animation-direction: reverse;
+  }
+  .shenlan-data-flow {
+    animation: shenlan-data-flow 9s linear infinite;
+  }
+  .shenlan-whale {
+    animation: shenlan-float 7s ease-in-out infinite;
+  }
+  .shenlan-model-node {
+    animation: shenlan-float 8s ease-in-out infinite;
+  }
+  .shenlan-model-node[data-model='Gemini'] {
+    animation-delay: -2s;
+  }
+  .shenlan-model-node[data-model='Claude'] {
+    animation-delay: -4s;
+  }
+  .shenlan-model-node[data-model='DeepSeek'] {
+    animation-delay: -6s;
+  }
+}
+
+@keyframes shenlan-arrive {
+  from {
+    opacity: 0.15;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes shenlan-glow {
+  to {
+    transform: translate(-10%, 8%) scale(1.12);
+  }
+}
+@keyframes shenlan-spectrum {
+  to {
+    background-position: 100% 50%;
+  }
+}
+@keyframes shenlan-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shenlan-data-flow {
+  to {
+    stroke-dashoffset: -360;
+  }
+}
+@keyframes shenlan-float {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@media (max-width: 639px) {
+  .shenlan-hero-grid {
+    background-size: 48px 48px;
+  }
+  .shenlan-deferred-section {
+    contain-intrinsic-size: auto 44rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shenlan-particles {
+    display: none;
+  }
+  .shenlan-data-flow {
+    opacity: 0.45;
+  }
+}

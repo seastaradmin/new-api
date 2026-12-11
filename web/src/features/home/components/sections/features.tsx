@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { Code2, KeyRound, Layers3, ReceiptText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { AnimateInView } from '@/components/animate-in-view'
 import { cn } from '@/lib/utils'
 
 interface FeaturesProps {
@@ -53,9 +54,17 @@ export function Features(props: FeaturesProps) {
   ]
 
   return (
-    <section className={cn('px-5 py-16 sm:px-8 md:py-24', props.className)}>
+    <section
+      className={cn(
+        'shenlan-deferred-section px-5 py-16 sm:px-8 md:py-24',
+        props.className
+      )}
+    >
       <div className='mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.4fr] lg:gap-20'>
-        <div className='max-w-md lg:pt-5'>
+        <AnimateInView
+          rootMargin='0px 0px 100px 0px'
+          className='max-w-md lg:pt-5'
+        >
           <p className='text-xs font-semibold tracking-wide text-blue-600 dark:text-blue-400'>
             {t('Built around your ideas')}
           </p>
@@ -67,12 +76,15 @@ export function Features(props: FeaturesProps) {
               'Choose a model, connect your tools, and track your usage from one dashboard.'
             )}
           </p>
-        </div>
+        </AnimateInView>
         <div className='grid gap-4 sm:grid-cols-2'>
-          {features.map((feature) => (
-            <article
+          {features.map((feature, index) => (
+            <AnimateInView
+              as='article'
               key={feature.title}
-              className='rounded-[1.25rem] border border-blue-100/80 bg-blue-50/25 p-6 transition-colors hover:border-blue-200 hover:bg-blue-50/60 dark:border-blue-400/15 dark:bg-blue-400/5 dark:hover:border-blue-400/30 dark:hover:bg-blue-400/10'
+              delay={index * 70}
+              rootMargin='0px 0px 100px 0px'
+              className='shenlan-feature-card rounded-[1.25rem] border border-blue-100/80 bg-blue-50/25 p-6 transition-colors hover:border-blue-200 hover:bg-blue-50/60 dark:border-blue-400/15 dark:bg-blue-400/5 dark:hover:border-blue-400/30 dark:hover:bg-blue-400/10'
             >
               <div className='flex size-10 items-center justify-center rounded-[0.75rem] bg-blue-100/70 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400'>
                 <feature.icon
@@ -85,7 +97,7 @@ export function Features(props: FeaturesProps) {
               <p className='text-muted-foreground mt-2 text-sm leading-7'>
                 {feature.description}
               </p>
-            </article>
+            </AnimateInView>
           ))}
         </div>
       </div>

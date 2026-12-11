@@ -19,12 +19,19 @@ For commercial licensing, please contact support@quantumnous.com
 import { CherryStudio, Claude, DeepSeek, Gemini, OpenAI } from '@lobehub/icons'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react'
+import { lazy, Suspense, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
+
+import '@/styles/home.css'
+
+const HeroParticles = lazy<ComponentType>(() =>
+  import('../hero-particles').catch(() => ({ default: () => null }))
+)
 
 interface HeroProps {
   className?: string
@@ -63,6 +70,9 @@ const SECONDARY_ACTION_CLASSES =
 const DOCS_LINK_CLASSES =
   'inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-blue-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 dark:hover:text-blue-300'
 
+const MODEL_CONNECTION_PATH =
+  'M75 110C140 110 135 215 240 215M395 95C320 95 340 215 240 215M90 310C150 310 155 215 240 215M395 290C320 290 335 215 240 215'
+
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
@@ -80,17 +90,24 @@ export function Hero(props: HeroProps) {
   return (
     <section
       className={cn(
-        'relative isolate overflow-hidden bg-linear-to-b from-blue-50/80 via-sky-50/30 to-background px-5 pt-28 pb-12 sm:px-8 sm:pt-36 sm:pb-16 dark:from-blue-950/40 dark:via-blue-950/10',
+        'shenlan-hero relative isolate overflow-hidden bg-linear-to-b from-blue-50/80 via-sky-50/30 to-background px-5 pt-28 pb-12 sm:px-8 sm:pt-36 sm:pb-16 dark:from-blue-950/40 dark:via-blue-950/10',
         props.className
       )}
     >
       <div
         aria-hidden
-        className='pointer-events-none absolute -top-48 right-[-15rem] -z-10 size-[48rem] rounded-full bg-sky-200/20 blur-3xl dark:bg-blue-700/10'
+        className='shenlan-hero-glow pointer-events-none absolute -top-48 right-[-15rem] -z-10 size-[48rem] rounded-full bg-sky-200/30 blur-3xl dark:bg-blue-600/20'
       />
+      <div
+        aria-hidden
+        className='shenlan-hero-grid pointer-events-none absolute inset-0 -z-10'
+      />
+      <Suspense fallback={null}>
+        <HeroParticles />
+      </Suspense>
       <div className='mx-auto max-w-6xl'>
         <div className='grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16'>
-          <div className='min-w-0'>
+          <div className='shenlan-hero-copy min-w-0'>
             <p className='inline-flex items-center gap-2.5 text-xs font-semibold tracking-wide text-blue-700 dark:text-blue-300'>
               <span className='h-px w-6 bg-blue-500' aria-hidden />
               {systemName}
@@ -101,7 +118,7 @@ export function Hero(props: HeroProps) {
             </p>
             <h1 className='mt-6 text-[clamp(2.5rem,4.5vw,4.25rem)] leading-[1.18] font-semibold tracking-[-0.04em] text-balance'>
               <span className='block'>{t('Connect to intelligence.')}</span>
-              <span className='mt-1 block text-blue-600 dark:text-blue-400'>
+              <span className='shenlan-gradient-text mt-1 block text-blue-600 dark:text-blue-400'>
                 {t('Make room for ideas.')}
               </span>
             </h1>
@@ -152,7 +169,7 @@ export function Hero(props: HeroProps) {
 
           <figure
             aria-label={t('One connection. More possibilities.')}
-            className='relative mx-auto aspect-[1.12] w-full max-w-[32rem] min-w-0'
+            className='shenlan-hero-visual relative mx-auto aspect-[1.12] w-full max-w-[32rem] min-w-0'
           >
             <div
               aria-hidden
@@ -160,11 +177,11 @@ export function Hero(props: HeroProps) {
             />
             <div
               aria-hidden
-              className='absolute inset-[11%] rounded-full border border-blue-200/60 dark:border-blue-400/15'
+              className='shenlan-orbit absolute inset-[11%] rounded-full border border-blue-200/60 dark:border-blue-400/15'
             />
             <div
               aria-hidden
-              className='absolute inset-[24%] rounded-full border border-blue-200/80 dark:border-blue-400/20'
+              className='shenlan-orbit shenlan-orbit-inner absolute inset-[24%] rounded-full border border-blue-200/80 dark:border-blue-400/20'
             />
             <svg
               aria-hidden
@@ -173,10 +190,18 @@ export function Hero(props: HeroProps) {
               className='absolute inset-0 size-full text-blue-300/65 dark:text-blue-500/25'
             >
               <path
-                d='M75 110C140 110 135 215 240 215M395 95C320 95 340 215 240 215M90 310C150 310 155 215 240 215M395 290C320 290 335 215 240 215'
+                d={MODEL_CONNECTION_PATH}
                 stroke='currentColor'
                 strokeWidth='1.5'
                 strokeDasharray='4 6'
+              />
+              <path
+                d={MODEL_CONNECTION_PATH}
+                className='shenlan-data-flow text-blue-500 dark:text-cyan-300'
+                stroke='currentColor'
+                strokeWidth='2.5'
+                strokeLinecap='round'
+                strokeDasharray='5 85'
               />
               <path
                 d='M70 355C155 390 315 390 410 340'
@@ -188,7 +213,7 @@ export function Hero(props: HeroProps) {
               <img
                 src={logo}
                 alt={systemName}
-                className='aspect-square w-full object-contain drop-shadow-[0_18px_25px_#1556c420]'
+                className='shenlan-whale aspect-square w-full object-contain drop-shadow-[0_18px_25px_#1556c420]'
               />
               <span className='-mt-4 text-sm font-semibold tracking-[0.2em] text-blue-900 sm:text-base dark:text-blue-100'>
                 {systemName}
@@ -197,8 +222,9 @@ export function Hero(props: HeroProps) {
             {MODEL_CONNECTIONS.map((model) => (
               <div
                 key={model.name}
+                data-model={model.name}
                 className={cn(
-                  'absolute flex items-center gap-2.5 rounded-[1rem] border border-blue-100 bg-white/95 px-3.5 py-3 text-xs font-medium shadow-[0_8px_24px_-12px_#1e40af30] sm:px-4 sm:text-sm dark:border-blue-400/20 dark:bg-slate-900/95',
+                  'shenlan-model-node absolute flex items-center gap-2.5 rounded-[1rem] border border-blue-100 bg-white/85 px-3.5 py-3 text-xs font-medium shadow-[0_8px_24px_-12px_#1e40af30] backdrop-blur-md sm:px-4 sm:text-sm dark:border-blue-400/25 dark:bg-slate-900/80',
                   model.position
                 )}
               >

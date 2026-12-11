@@ -18,6 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
+import { AnimateInView } from '@/components/animate-in-view'
+
 export function HowItWorks() {
   const { t } = useTranslation()
   const steps = [
@@ -41,19 +43,25 @@ export function HowItWorks() {
   ]
 
   return (
-    <section className='border-y border-blue-100/70 bg-blue-50/40 px-5 py-16 sm:px-8 md:py-20 dark:border-blue-400/10 dark:bg-blue-400/5'>
+    <section className='shenlan-deferred-section border-y border-blue-100/70 bg-blue-50/40 px-5 py-16 sm:px-8 md:py-20 dark:border-blue-400/10 dark:bg-blue-400/5'>
       <div className='mx-auto max-w-6xl'>
-        <div className='max-w-2xl'>
+        <AnimateInView rootMargin='0px 0px 100px 0px' className='max-w-2xl'>
           <p className='text-xs font-semibold tracking-wide text-blue-600 dark:text-blue-400'>
             {t('A simple way to start')}
           </p>
           <h2 className='mt-4 text-3xl leading-[1.3] font-semibold tracking-tight text-balance sm:text-4xl'>
             {t('Three steps to your next idea.')}
           </h2>
-        </div>
+        </AnimateInView>
         <ol className='mt-10 grid gap-8 md:grid-cols-3 md:gap-12'>
-          {steps.map((step) => (
-            <li key={step.number} className='relative'>
+          {steps.map((step, index) => (
+            <AnimateInView
+              as='li'
+              key={step.number}
+              delay={index * 90}
+              rootMargin='0px 0px 100px 0px'
+              className='relative'
+            >
               <span className='bg-background inline-flex size-10 items-center justify-center rounded-full border border-blue-200 font-mono text-xs font-medium text-blue-600 dark:border-blue-400/30 dark:text-blue-300'>
                 {step.number}
               </span>
@@ -61,7 +69,7 @@ export function HowItWorks() {
               <p className='text-muted-foreground mt-2 max-w-xs text-sm leading-7'>
                 {step.description}
               </p>
-            </li>
+            </AnimateInView>
           ))}
         </ol>
       </div>

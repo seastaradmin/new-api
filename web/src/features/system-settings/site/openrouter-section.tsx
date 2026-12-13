@@ -43,7 +43,7 @@ const catalogSchema = z
             enabled: z.boolean(),
             context: z.int().positive(),
             output: z.int().positive(),
-            country: z.string().regex(/^[A-Z]{2}$/),
+            country: z.string().regex(/^(?:[A-Z]{2})?$/),
             created: z.int().positive(),
             hugging_face_id: z.string().optional(),
           })
@@ -217,6 +217,7 @@ export function OpenRouterSection({ initial }: { initial: string }) {
                 </Label>
                 <Input
                   id={`country${i}`}
+                  placeholder={t('Optional')}
                   maxLength={2}
                   value={row.country}
                   onChange={(e) =>
@@ -255,7 +256,7 @@ export function OpenRouterSection({ initial }: { initial: string }) {
       {!valid && (
         <p role='alert' className='text-destructive text-sm'>
           {t(
-            'Select a model and group. Output must not exceed context length. Use a two-letter country code.'
+            'Select a model and group. Output must not exceed context length. Leave the country blank or enter a two-letter code.'
           )}
         </p>
       )}
@@ -274,7 +275,7 @@ export function OpenRouterSection({ initial }: { initial: string }) {
                 context: 0,
                 output: 0,
                 enabled: false,
-                country: 'SG',
+                country: '',
                 created: Math.floor(Date.now() / 1000),
               },
             ],

@@ -4,6 +4,7 @@ import (
 	"math"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -37,7 +38,12 @@ type OpenRouterModel struct {
 
 type OpenRouterOffer struct {
 	OpenRouterModel
-	Prompt, Completion, Cached string
+	OpenRouterRates
+	WeekdayPeak *OpenRouterRates
+}
+
+type OpenRouterRates struct {
+	Prompt, Completion, Cached, ImplicitRead, Write, WriteHour string
 }
 
 var countryCode = regexp.MustCompile(`^[A-Z]{2}$`)
@@ -49,7 +55,7 @@ func ParseOpenRouterCatalog(raw string) (OpenRouterCatalog, bool) {
 	}
 	seen := make(map[string]bool)
 	for _, m := range cfg.Models {
-		if strings.TrimSpace(m.ID) == "" || seen[m.ID] || m.Group == "" || m.Group == "auto" || m.Created <= 0 || m.Output <= 0 || m.Context < m.Output || !countryCode.MatchString(m.Country) {
+		if strings.TrimSpace(m.ID) == "" || seen[m.ID] || m.Group == "" || m.Group == "auto" || m.Created <= 0 || m.Output <= 0 || m.Context < m.Output || (m.Country != "" && !countryCode.MatchString(m.Country)) {
 			return OpenRouterCatalog{}, false
 		}
 		seen[m.ID] = true
@@ -128,65 +134,74 @@ func OpenRouterOffers(cfg OpenRouterCatalog) []OpenRouterOffer {
 	return offers
 }
 
-// A single quote is valid only for linear text prices. Never flatten context,
-// per-request or multimodal tiers to an arbitrary sample price.
-const textTerm = `(?:p|cr|c)\s*\*\s*[0-9]+(?:\.[0-9]+)?`
+// Accept only pricing shapes that have an unambiguous catalog representation.
+// The billing engine still evaluates each price from the configured expression.
+const (
+	priceNumber  = `[0-9]+(?:\.[0-9]+)?`
+	explicitRead = `has(param("messages"), "cache_control") || has(param("system"), "cache_control")`
+	hourWrite    = `cc > 0 && cc1h == 0 && ((param("messages") == nil && param("input") != nil && param("prompt_cache_options.ttl") == "1h") || (param("messages.#.content|@flatten|@reverse|#(cache_control.type==\"ephemeral\").cache_control.ttl") == "1h" && (param("prompt_cache_options.ttl") == nil || param("prompt_cache_options.ttl") == "1h")))`
+	weekdayPeak  = `weekday("Asia/Shanghai") >= 1 && weekday("Asia/Shanghai") <= 5 && ((hour("Asia/Shanghai") >= 9 && hour("Asia/Shanghai") < 12) || (hour("Asia/Shanghai") >= 14 && hour("Asia/Shanghai") < 18))`
+)
 
-var textTier = regexp.MustCompile(`^tier\(\s*"[^"]+"\s*,\s*` + textTerm + `(?:\s*\+\s*` + textTerm + `)*\s*\)$`)
-var cachedTerm = regexp.MustCompile(`\bcr\s*\*`)
-var clockCondition = regexp.MustCompile(`^(?:(?:weekday|hour|minute|month|day)\("[A-Za-z_/+-]+"\)|[\s0-9()<>!=&|])+$`)
+var (
+	textTerm = `(?:(?:p|cr|c|cc|cc1h)\s*\*\s*` + priceNumber +
+		`|(?:cr \* \(` + regexp.QuoteMeta(explicitRead) + `|cc \* \(` + regexp.QuoteMeta(hourWrite) + `) \? ` + priceNumber + ` : ` + priceNumber + `\))`
+	textTier       = regexp.MustCompile(`^tier\(\s*"[^"]+"\s*,\s*` + textTerm + `(?:\s*\+\s*` + textTerm + `)*\s*\)$`)
+	shortContext   = regexp.MustCompile(`^len\s*<=\s*([0-9]+)$`)
+	clockCondition = regexp.MustCompile(`^(?:(?:weekday|hour|minute|month|day)\("[A-Za-z_/+-]+"\)|[\s0-9()<>!=&|])+$`)
+)
 
 func OpenRouterQuote(m OpenRouterModel, p model.Pricing, ratio float64) (OpenRouterOffer, bool) {
 	offer := OpenRouterOffer{OpenRouterModel: m}
 	if ratio <= 0 || math.IsInf(ratio, 0) || math.IsNaN(ratio) {
 		return offer, false
 	}
-	var input, output, cache float64
-	var cached bool
 	scale := decimal.NewFromFloat(ratio)
 	if p.BillingMode == "tiered_expr" {
 		_, expr := billingexpr.ParseExprVersion(p.BillingExpr)
-		first, rest, timed := strings.Cut(expr, "?")
-		if timed {
-			a, b, ok := strings.Cut(rest, ":")
-			if !ok || !clockCondition.MatchString(first) || !textTier.MatchString(strings.TrimSpace(a)) || !textTier.MatchString(strings.TrimSpace(b)) {
-				return offer, false
-			}
-		} else if !textTier.MatchString(strings.TrimSpace(first)) {
-			return offer, false
-		}
-		var tier string
-		for i, v := range []billingexpr.TokenParams{{P: 1}, {C: 1}, {CR: 1}} {
-			cost, trace, err := billingexpr.RunExpr(p.BillingExpr, v)
-			if err != nil || i > 0 && tier != trace.MatchedTier {
-				return offer, false
-			}
-			tier = trace.MatchedTier
-			switch i {
-			case 0:
-				input = cost
-			case 1:
-				output = cost
-			case 2:
-				cache = cost
-			}
-		}
-		cached = cachedTerm.MatchString(expr)
+		expr = strings.TrimSpace(expr)
 		scale = scale.Shift(-6)
-	} else {
-		if p.QuotaType != 0 || p.BillingMode != "" || p.CreateCacheRatio != nil || common.QuotaPerUnit <= 0 {
-			return offer, false
+		if !textTier.MatchString(expr) {
+			first, rest, found := strings.Cut(expr, "?")
+			a, b, ok := strings.Cut(rest, ":")
+			first, a, b = strings.TrimSpace(first), strings.TrimSpace(a), strings.TrimSpace(b)
+			if !found || !ok || !textTier.MatchString(a) || !textTier.MatchString(b) {
+				return offer, false
+			}
+			if match := shortContext.FindStringSubmatch(first); match != nil {
+				// Never advertise a single rate across a long-context threshold.
+				limit, err := strconv.Atoi(match[1])
+				if err != nil || m.Context <= 0 || m.Context > limit {
+					return offer, false
+				}
+				expr = a
+			} else if first == weekdayPeak {
+				peak, ok := openRouterTierRates(a, scale)
+				if !ok || peak.Write != "" || peak.WriteHour != "" {
+					return offer, false
+				}
+				offer.WeekdayPeak = &peak
+				expr = b
+			} else if !clockCondition.MatchString(first) {
+				return offer, false
+			}
 		}
-		if _, ok, _ := ratio_setting.GetModelRatio(m.ID); !ok {
-			return offer, false
-		}
-		input, output = p.ModelRatio, p.ModelRatio*p.CompletionRatio
-		if p.CacheRatio != nil {
-			cached = true
-			cache = input * *p.CacheRatio
-		}
-		scale = scale.DivRound(decimal.NewFromFloat(common.QuotaPerUnit), 24)
+		rates, ok := openRouterTierRates(expr, scale)
+		offer.OpenRouterRates = rates
+		return offer, ok
 	}
+	if p.QuotaType != 0 || p.BillingMode != "" || p.CreateCacheRatio != nil || common.QuotaPerUnit <= 0 {
+		return offer, false
+	}
+	if _, ok, _ := ratio_setting.GetModelRatio(m.ID); !ok {
+		return offer, false
+	}
+	input, output := p.ModelRatio, p.ModelRatio*p.CompletionRatio
+	var cache float64
+	if p.CacheRatio != nil {
+		cache = input * *p.CacheRatio
+	}
+	scale = scale.DivRound(decimal.NewFromFloat(common.QuotaPerUnit), 24)
 	for _, v := range []float64{input, output, cache} {
 		if v < 0 || math.IsInf(v, 0) || math.IsNaN(v) {
 			return offer, false
@@ -197,10 +212,44 @@ func OpenRouterQuote(m OpenRouterModel, p model.Pricing, ratio float64) (OpenRou
 	}
 	offer.Prompt = scale.Mul(decimal.NewFromFloat(input)).String()
 	offer.Completion = scale.Mul(decimal.NewFromFloat(output)).String()
-	if cached {
+	if p.CacheRatio != nil {
 		offer.Cached = scale.Mul(decimal.NewFromFloat(cache)).String()
 	}
 	return offer, true
+}
+
+func openRouterTierRates(expr string, scale decimal.Decimal) (OpenRouterRates, bool) {
+	var rates OpenRouterRates
+	var tier string
+	explicit := []byte(`{"messages":[{"content":[{"cache_control":{"type":"ephemeral"}}]}]}`)
+	hour := []byte(`{"messages":[{"content":[{"cache_control":{"type":"ephemeral","ttl":"1h"}}]}]}`)
+	var hourPrice string
+	used := billingexpr.UsedVars(expr)
+	for _, item := range []struct {
+		enabled bool
+		field   *string
+		params  billingexpr.TokenParams
+		body    []byte
+	}{
+		{true, &rates.Prompt, billingexpr.TokenParams{P: 1}, nil},
+		{true, &rates.Completion, billingexpr.TokenParams{C: 1}, nil},
+		{used["cr"], &rates.Cached, billingexpr.TokenParams{CR: 1}, explicit},
+		{strings.Contains(expr, explicitRead), &rates.ImplicitRead, billingexpr.TokenParams{CR: 1}, nil},
+		{used["cc"], &rates.Write, billingexpr.TokenParams{CC: 1}, explicit},
+		{used["cc1h"], &rates.WriteHour, billingexpr.TokenParams{CC1h: 1}, hour},
+		{strings.Contains(expr, hourWrite), &hourPrice, billingexpr.TokenParams{CC: 1}, hour},
+	} {
+		if !item.enabled {
+			continue
+		}
+		cost, trace, err := billingexpr.RunExprWithRequest(expr, item.params, billingexpr.RequestInput{Body: item.body})
+		if err != nil || cost < 0 || math.IsInf(cost, 0) || math.IsNaN(cost) || (tier != "" && tier != trace.MatchedTier) {
+			return rates, false
+		}
+		tier = trace.MatchedTier
+		*item.field = scale.Mul(decimal.NewFromFloat(cost)).String()
+	}
+	return rates, rates.Prompt != "0" && rates.Completion != "0" && (hourPrice == "" || hourPrice == rates.WriteHour)
 }
 
 // Only an auto-group token may switch between explicitly listed, usable groups.

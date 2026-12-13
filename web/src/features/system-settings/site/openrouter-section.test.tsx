@@ -69,13 +69,18 @@ test('unpublishing only changes the dedicated catalog and rejects an invalid out
     expect(save).toBeDisabled()
     fireEvent.change(output, { target: { value: '512' } })
     fireEvent.click(screen.getByRole('switch'))
+    const country = screen.getByLabelText('Inference country (ISO)')
+    fireEvent.change(country, { target: { value: 'S' } })
+    expect(save).toBeDisabled()
+    fireEvent.change(country, { target: { value: '' } })
+    expect(save).toBeEnabled()
     fireEvent.click(save)
     expect(mutate).toHaveBeenCalledOnce()
     const [request] = mutate.mock.calls[0]
     expect(request.key).toBe('OpenRouterCatalog')
     expect(JSON.parse(request.value)).toEqual({
       ...catalog,
-      models: [{ ...catalog.models[0], enabled: false }],
+      models: [{ ...catalog.models[0], enabled: false, country: '' }],
     })
   } finally {
     actions.remove()

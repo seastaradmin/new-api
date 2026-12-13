@@ -3,7 +3,7 @@
     "The dedicated token cannot use this model and group at the published price.": "専用トークンではこのモデルとグループを公開料金で利用できません。",
     "Unsupported model, group or pricing for OpenRouter: {{model}}": "{{model}} はモデル、グループ、料金のいずれかが OpenRouter に非対応です。",
     "Delete the old dedicated token before changing its ID.": "ID の変更前に元の専用トークンを削除してください。",
-    "Select a model and group. Output must not exceed context length. Use a two-letter country code.": "モデルとグループを選択し、出力上限をコンテキスト長以内に設定し、国コードを2文字で入力してください。",
+    "Select a model and group. Output must not exceed context length. Leave the country blank or enter a two-letter code.": "モデルとグループを選択し、出力上限をコンテキスト長以内に設定してください。国コードは空欄にするか、英字2文字で入力してください。",
     "Inference country (ISO)": "推論国コード (ISO)",
     "Max output tokens": "最大出力トークン数",
     "Context length": "コンテキスト長",

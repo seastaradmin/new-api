@@ -1,5 +1,15 @@
 {
   "translation": {
+    "The dedicated token cannot use this model and group at the published price.": "专用令牌无法按公开报价调用所选模型和分组。",
+    "Unsupported model, group or pricing for OpenRouter: {{model}}": "模型 {{model}} 的接口、分组或计价方式不支持在 OpenRouter 上架。",
+    "Delete the old dedicated token before changing its ID.": "更换前请先删除已绑定的专用令牌。",
+    "Select a model and group. Output must not exceed context length. Use a two-letter country code.": "请选择模型和分组，填写上下文长度和不超过该长度的最大输出量，以及两位国家代码。",
+    "Inference country (ISO)": "推理国家代码（ISO）",
+    "Max output tokens": "最大输出 Token 数",
+    "Context length": "上下文长度",
+    "Optional dedicated token ID, never the key. Binding limits this token to chat completions for published models. Delete the token before unbinding.": "可选填专用令牌的数字 ID，切勿填写密钥。绑定后仅可调用已上架模型的聊天补全接口。解绑前请先删除原令牌。",
+    "Only published models appear here. Prices follow the selected group. The website catalog is unchanged.": "仅向 OpenRouter 发布已上架的模型，价格跟随所选分组。官网模型广场不受影响。",
+    "OpenRouter catalog": "OpenRouter 供货管理",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

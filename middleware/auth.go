@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -649,6 +650,29 @@ func TokenAuth() func(c *gin.Context) {
 		}
 		common.SetContextKey(c, constant.ContextKeyUsingGroup, userGroup)
 
+		if catalog := service.CurrentOpenRouterCatalog(); catalog.TokenID != 0 && catalog.TokenID == token.Id {
+			if c.Request.Method != http.MethodPost || c.FullPath() != "/v1/chat/completions" || len(parts) > 1 {
+				abortWithOpenAiMessage(c, http.StatusForbidden, i18n.T(c, i18n.MsgDistributorTokenNoModelAccess))
+				return
+			}
+			req, parseErr := getModelFromRequest(c)
+			if parseErr != nil || req == nil {
+				abortWithOpenAiMessage(c, http.StatusBadRequest, i18n.T(c, i18n.MsgDistributorInvalidParseModel))
+				return
+			}
+			offers := catalog.Offers()
+			index := slices.IndexFunc(offers, func(o service.OpenRouterOffer) bool { return o.ID == req.Model })
+			if index < 0 || !service.OpenRouterGroupAllowed(token, userCache.Group, offers[index]) {
+				abortWithOpenAiMessage(c, http.StatusForbidden, i18n.T(c, i18n.MsgDistributorTokenNoModelAccess))
+				return
+			}
+			scoped := *token
+			scoped.Group = offers[index].Group
+			scoped.CrossGroupRetry = false
+			scoped.AutoGroups = ""
+			token = &scoped
+			common.SetContextKey(c, constant.ContextKeyUsingGroup, token.Group)
+		}
 		err = SetupContextForToken(c, token, parts...)
 		if err != nil {
 			return

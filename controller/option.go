@@ -22,6 +22,7 @@ import (
 	"github.com/QuantumNous/new-api/setting/system_setting"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 var completionRatioMetaOptionKeys = []string{
@@ -225,6 +226,50 @@ func UpdateOption(c *gin.Context) {
 		}
 	}
 	switch option.Key {
+	case service.OpenRouterOption:
+		cfg, ok := service.ParseOpenRouterCatalog(option.Value.(string))
+		if !ok {
+			common.ApiErrorT(c, "Invalid parameters")
+			return
+		}
+		previous := service.CurrentOpenRouterCatalog().TokenID
+		if previous != 0 && previous != cfg.TokenID {
+			if _, err := model.GetTokenById(previous); !errors.Is(err, gorm.ErrRecordNotFound) {
+				common.ApiErrorT(c, "Delete the old dedicated token before changing its ID.")
+				return
+			}
+		}
+		offers := service.OpenRouterOffers(cfg)
+		for _, entry := range cfg.Models {
+			if entry.Enabled && !slices.ContainsFunc(offers, func(o service.OpenRouterOffer) bool { return o.ID == entry.ID }) {
+				common.ApiErrorT(c, "Unsupported model, group or pricing for OpenRouter: {{model}}", map[string]any{"model": entry.ID})
+				return
+			}
+		}
+		if cfg.TokenID != 0 {
+			token, err := model.GetTokenById(cfg.TokenID)
+			if err != nil {
+				common.ApiErrorT(c, "Invalid parameters")
+				return
+			}
+			user, err := model.GetUserCache(token.UserId)
+			if err != nil {
+				common.ApiErrorT(c, "Invalid parameters")
+				return
+			}
+			for _, o := range offers {
+				if !service.OpenRouterGroupAllowed(token, user.Group, o) || token.ModelLimitsEnabled && !token.GetModelLimitsMap()[o.ID] {
+					common.ApiErrorT(c, "The dedicated token cannot use this model and group at the published price.")
+					return
+				}
+			}
+		}
+		normalized, err := common.Marshal(cfg)
+		if err != nil {
+			common.ApiErrorT(c, "Invalid parameters")
+			return
+		}
+		option.Value = string(normalized)
 	case "GitHubOAuthEnabled":
 		if option.Value == "true" && common.GitHubClientId == "" {
 			common.ApiErrorT(c, "Cannot enable {{provider}}. Enter the {{provider}} Client ID and Client Secret first.", map[string]any{"provider": "GitHub OAuth"})

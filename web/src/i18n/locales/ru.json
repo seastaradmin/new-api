@@ -1,5 +1,15 @@
 {
   "translation": {
+    "The dedicated token cannot use this model and group at the published price.": "Токен не может использовать эту модель и группу по опубликованному тарифу.",
+    "Unsupported model, group or pricing for OpenRouter: {{model}}": "Модель, группа или тариф {{model}} несовместимы с OpenRouter.",
+    "Delete the old dedicated token before changing its ID.": "Удалите старый токен перед сменой ID.",
+    "Select a model and group. Output must not exceed context length. Use a two-letter country code.": "Выберите модель и группу. Вывод не должен превышать контекст. Укажите двухбуквенный код страны.",
+    "Inference country (ISO)": "Страна инференса (ISO)",
+    "Max output tokens": "Максимум выходных токенов",
+    "Context length": "Длина контекста",
+    "Optional dedicated token ID, never the key. Binding limits this token to chat completions for published models. Delete the token before unbinding.": "Укажите ID выделенного токена, а не ключ. Привязанный токен разрешает только чат с опубликованными моделями. Перед отвязкой удалите токен.",
+    "Only published models appear here. Prices follow the selected group. The website catalog is unchanged.": "В OpenRouter публикуются только выбранные модели по тарифу группы. Каталог сайта не меняется.",
+    "OpenRouter catalog": "Каталог OpenRouter",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

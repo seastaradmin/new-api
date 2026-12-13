@@ -9,11 +9,17 @@ import (
 	"testing"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/constant"
+	"github.com/QuantumNous/new-api/controller"
 	"github.com/QuantumNous/new-api/i18n"
+	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/pkg/jsplugin"
 	"github.com/QuantumNous/new-api/plugins"
+	"github.com/QuantumNous/new-api/service"
+	"github.com/alicebob/miniredis/v2"
 	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis/v8"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -180,4 +186,105 @@ func setupRelayRouterTestDB(t *testing.T) {
 			require.NoError(t, os.Unsetenv("SQL_DSN"))
 		}
 	})
+}
+
+func TestOpenRouterModels(t *testing.T) {
+	require.NoError(t, i18n.Init())
+	setupRelayRouterTestDB(t)
+	require.NoError(t, model.DB.AutoMigrate(&model.Channel{}, &model.Model{}, &model.Vendor{}, &model.Option{}))
+	model.InvalidatePricingCache()
+	t.Cleanup(model.InvalidatePricingCache)
+	require.NoError(t, model.DB.Create(&model.Channel{Id: 123, Type: constant.ChannelTypeOpenAI, Name: "private", Status: common.ChannelStatusEnabled}).Error)
+	const id = "deepseek-v4-flash"
+	require.NoError(t, model.DB.Create(&model.Ability{ChannelId: 123, Model: id, Group: "default", Enabled: true}).Error)
+	user := model.User{Username: "catalog-user", Status: common.UserStatusEnabled, Group: "default", Quota: 100}
+	require.NoError(t, model.DB.Create(&user).Error)
+	token := model.Token{UserId: user.Id, Key: "catalogtest", Status: common.TokenStatusEnabled, ExpiredTime: -1, UnlimitedQuota: true}
+	require.NoError(t, model.DB.Create(&token).Error)
+	previous := common.OptionMap
+	common.OptionMap = map[string]string{}
+	t.Cleanup(func() { common.OptionMap = previous })
+	r := gin.New()
+	SetApiRouter(r)
+	r.POST("/v1/chat/completions", middleware.TokenAuth(), func(c *gin.Context) { c.Status(204) })
+	r.GET("/v1/models", middleware.TokenAuth(), func(c *gin.Context) { c.Status(204) })
+	request := func(method, path, body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		if path != "/api/openrouter/models" {
+			req.Header.Set("Authorization", "Bearer catalogtest")
+		}
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		return w
+	}
+	const endpoint = "/api/openrouter/models"
+	assert.JSONEq(t, `{"data":[]}`, request("GET", endpoint, "").Body.String())
+	assert.Equal(t, 204, request("GET", "/v1/models", "").Code)
+	const listing = `{"id":"deepseek-v4-flash","group":"default","context":8192,"output":1024,"country":"SG","created":1700000000,"enabled":true}`
+	raw := fmt.Sprintf(`{"token_id":%d,"models":[%s]}`, token.Id, listing)
+	// Exercise the same option handler the root dashboard uses.
+	r.PUT("/settings", controller.UpdateOption)
+	optionBody, err := common.Marshal(gin.H{"key": service.OpenRouterOption, "value": raw})
+	require.NoError(t, err)
+	saved := request("PUT", "/settings", string(optionBody))
+	require.JSONEq(t, `{"success":true,"message":""}`, saved.Body.String())
+	var stored model.Option
+	require.NoError(t, model.DB.Where(&model.Option{Key: service.OpenRouterOption}).First(&stored).Error)
+	assert.JSONEq(t, raw, stored.Value)
+	response := request("GET", endpoint, "")
+	require.Equal(t, 200, response.Code)
+	var payload struct {
+		Data []map[string]any `json:"data"`
+	}
+	require.NoError(t, common.Unmarshal(response.Body.Bytes(), &payload))
+	require.Len(t, payload.Data, 1)
+	assert.Equal(t, id, payload.Data[0]["id"])
+	assert.NotContains(t, response.Body.String(), "private")
+	assert.NotContains(t, response.Body.String(), "default")
+	assert.NotContains(t, response.Body.String(), "token_id")
+	assert.Equal(t, 403, request("GET", "/v1/models", "").Code)
+	assert.Equal(t, 403, request("POST", "/v1/chat/completions", `{"model":"not-listed"}`).Code)
+	assert.Equal(t, 204, request("POST", "/v1/chat/completions", `{"model":"deepseek-v4-flash"}`).Code)
+	common.OptionMap[service.OpenRouterOption] = strings.Replace(raw, "true", "false", 1)
+	assert.JSONEq(t, `{"data":[]}`, request("GET", endpoint, "").Body.String())
+	assert.Equal(t, 403, request("POST", "/v1/chat/completions", `{"model":"deepseek-v4-flash"}`).Code)
+	common.OptionMap[service.OpenRouterOption] = raw
+	require.NoError(t, model.DB.Model(&token).Update("expired_time", 1).Error)
+	assert.Equal(t, 401, request("POST", "/v1/chat/completions", `{"model":"deepseek-v4-flash"}`).Code)
+	_, ok := service.ParseOpenRouterCatalog(strings.Replace(raw, listing, listing+","+listing, 1))
+	assert.False(t, ok)
+}
+
+func TestOpenRouterPublicPrices(t *testing.T) {
+	p := model.Pricing{BillingMode: "tiered_expr", BillingExpr: `tier("standard", p * 0.3 + cr * 0.006 + c * 1.2)`}
+	offer, ok := service.OpenRouterQuote(service.OpenRouterModel{}, p, 0.525)
+	require.True(t, ok)
+	assert.Equal(t, "0.0000001575", offer.Prompt)
+	assert.Equal(t, "0.00000063", offer.Completion)
+	assert.Equal(t, "0.00000000315", offer.Cached)
+	p.BillingExpr = `len > 500 ? tier("long", p * 9 + c * 10) : tier("short", p * 2 + c * 3)`
+	_, ok = service.OpenRouterQuote(service.OpenRouterModel{}, p, 1)
+	assert.False(t, ok)
+}
+
+func TestOpenRouterRateLimit(t *testing.T) {
+	previousEnabled, previousClient := common.RedisEnabled, common.RDB
+	client := redis.NewClient(&redis.Options{Addr: miniredis.RunT(t).Addr()})
+	common.RedisEnabled, common.RDB = true, client
+	t.Cleanup(func() { common.RedisEnabled, common.RDB = previousEnabled, previousClient; _ = client.Close() })
+	r := gin.New()
+	SetApiRouter(r)
+	for i := range 61 {
+		req := httptest.NewRequest(http.MethodGet, "/api/openrouter/models", nil)
+		req.RemoteAddr = "192.0.2.97:1234"
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		if i < 60 {
+			require.Equal(t, http.StatusOK, w.Code)
+			continue
+		}
+		assert.Equal(t, http.StatusTooManyRequests, w.Code)
+		assert.NotEmpty(t, w.Header().Get("Retry-After"))
+	}
 }

@@ -1,5 +1,15 @@
 {
   "translation": {
+    "The dedicated token cannot use this model and group at the published price.": "Le jeton dédié ne peut pas utiliser ce modèle et ce groupe au tarif publié.",
+    "Unsupported model, group or pricing for OpenRouter: {{model}}": "Modèle, groupe ou tarif incompatible avec OpenRouter pour {{model}}.",
+    "Delete the old dedicated token before changing its ID.": "Supprimez le jeton dédié avant de changer son ID.",
+    "Select a model and group. Output must not exceed context length. Use a two-letter country code.": "Choisissez le modèle et le groupe. Limitez la sortie au contexte. Utilisez un code pays à deux lettres.",
+    "Inference country (ISO)": "Pays d’inférence (ISO)",
+    "Max output tokens": "Jetons de sortie maximum",
+    "Context length": "Longueur du contexte",
+    "Optional dedicated token ID, never the key. Binding limits this token to chat completions for published models. Delete the token before unbinding.": "ID facultatif du jeton dédié, jamais la clé. Il sera limité aux conversations des modèles publiés. Supprimez le jeton avant de le dissocier.",
+    "Only published models appear here. Prices follow the selected group. The website catalog is unchanged.": "Seuls les modèles publiés sont transmis à OpenRouter au tarif du groupe choisi. Le catalogue du site reste inchangé.",
+    "OpenRouter catalog": "Catalogue OpenRouter",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

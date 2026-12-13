@@ -1,5 +1,15 @@
 {
   "translation": {
+    "The dedicated token cannot use this model and group at the published price.": "專用權杖無法依公開價格使用所選模型和群組。",
+    "Unsupported model, group or pricing for OpenRouter: {{model}}": "模型 {{model}} 的介面、群組或計價方式不支援上架至 OpenRouter。",
+    "Delete the old dedicated token before changing its ID.": "更換前請刪除已綁定的專用權杖。",
+    "Select a model and group. Output must not exceed context length. Use a two-letter country code.": "請選擇模型和群組，輸出上限不可超過上下文長度，並填寫兩碼國家代碼。",
+    "Inference country (ISO)": "推論國家代碼（ISO）",
+    "Max output tokens": "最大輸出 Token 數",
+    "Context length": "上下文長度",
+    "Optional dedicated token ID, never the key. Binding limits this token to chat completions for published models. Delete the token before unbinding.": "可填專用權杖的數字 ID，勿填金鑰。綁定後僅可對已上架模型使用聊天補全。解除綁定前請刪除原權杖。",
+    "Only published models appear here. Prices follow the selected group. The website catalog is unchanged.": "僅向 OpenRouter 發布已上架的模型，價格依所選群組計算。官網模型廣場不受影響。",
+    "OpenRouter catalog": "OpenRouter 供貨管理",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

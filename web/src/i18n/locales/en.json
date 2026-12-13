@@ -1,5 +1,15 @@
 {
   "translation": {
+    "The dedicated token cannot use this model and group at the published price.": "The dedicated token cannot use this model and group at the published price.",
+    "Unsupported model, group or pricing for OpenRouter: {{model}}": "Unsupported model, group or pricing for OpenRouter: {{model}}",
+    "Delete the old dedicated token before changing its ID.": "Delete the old dedicated token before changing its ID.",
+    "Select a model and group. Output must not exceed context length. Use a two-letter country code.": "Select a model and group. Output must not exceed context length. Use a two-letter country code.",
+    "Inference country (ISO)": "Inference country (ISO)",
+    "Max output tokens": "Max output tokens",
+    "Context length": "Context length",
+    "Optional dedicated token ID, never the key. Binding limits this token to chat completions for published models. Delete the token before unbinding.": "Optional dedicated token ID, never the key. Binding limits this token to chat completions for published models. Delete the token before unbinding.",
+    "Only published models appear here. Prices follow the selected group. The website catalog is unchanged.": "Only published models appear here. Prices follow the selected group. The website catalog is unchanged.",
+    "OpenRouter catalog": "OpenRouter catalog",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

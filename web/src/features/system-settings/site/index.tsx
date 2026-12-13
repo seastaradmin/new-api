@@ -25,6 +25,7 @@ import {
 } from './section-registry.tsx'
 
 const defaultSiteSettings: SiteSettings = {
+  OpenRouterCatalog: '{"token_id":0,"models":[]}',
   Notice: '',
   SystemName: 'New API',
   Logo: '',

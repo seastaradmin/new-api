@@ -1,5 +1,15 @@
 {
   "translation": {
+    "The dedicated token cannot use this model and group at the published price.": "Token riêng không thể dùng mô hình và nhóm này với giá đã công bố.",
+    "Unsupported model, group or pricing for OpenRouter: {{model}}": "Mô hình, nhóm hoặc giá của {{model}} không hỗ trợ OpenRouter.",
+    "Delete the old dedicated token before changing its ID.": "Xóa token cũ trước khi đổi ID.",
+    "Select a model and group. Output must not exceed context length. Use a two-letter country code.": "Chọn mô hình và nhóm. Đầu ra không vượt quá độ dài ngữ cảnh. Dùng mã quốc gia hai chữ cái.",
+    "Inference country (ISO)": "Quốc gia suy luận (ISO)",
+    "Max output tokens": "Số token đầu ra tối đa",
+    "Context length": "Độ dài ngữ cảnh",
+    "Optional dedicated token ID, never the key. Binding limits this token to chat completions for published models. Delete the token before unbinding.": "ID token riêng (tùy chọn), không nhập khóa. Sau khi liên kết chỉ dùng được chat completions với mô hình đã xuất bản. Xóa token trước khi hủy liên kết.",
+    "Only published models appear here. Prices follow the selected group. The website catalog is unchanged.": "Chỉ các mô hình đã xuất bản mới hiện trên OpenRouter theo giá nhóm đã chọn. Danh mục trang web không đổi.",
+    "OpenRouter catalog": "Danh mục OpenRouter",
     "360": "360",
     "1000": "1000",
     "10000": "10000",

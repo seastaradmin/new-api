@@ -288,3 +288,7 @@ func SearchRateLimit() func(c *gin.Context) {
 	}
 	return userRateLimitFactory(common.SearchRateLimitNum, common.SearchRateLimitDuration, "SR")
 }
+
+func OpenRouterModelsRateLimit() gin.HandlerFunc {
+	return rateLimitFactory(60, 60, "OpenRouterModels:")
+}

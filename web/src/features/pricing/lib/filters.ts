@@ -39,6 +39,25 @@ import { isTokenBasedModel } from './model-helpers'
 import { withBasePricing } from './plugin-pricing'
 import { calculateTokenPrice } from './price'
 
+export function isHappyWanModel(model: PricingModel): boolean {
+  return (
+    /happywan/i.test(model.model_name || '') ||
+    /happywan/i.test(model.tags || '')
+  )
+}
+
+export function findBailianGroup(
+  groups: string[],
+  usableGroup?: Record<string, { desc: string; ratio: number }>
+): string | undefined {
+  const bailianPattern = /bailian|dashscope|百炼|百煉/i
+  return groups.find(
+    (group) =>
+      bailianPattern.test(group) ||
+      bailianPattern.test(usableGroup?.[group]?.desc || '')
+  )
+}
+
 // ----------------------------------------------------------------------------
 // Filter Utilities
 // ----------------------------------------------------------------------------
@@ -241,10 +260,15 @@ export function sortModels(
     // Models missing from the order follow it by name
     const order = modelOrder?.[sortBy as keyof ModelOrder] ?? []
     const rank = new Map(order.map((name, index) => [name, index]))
+    const pinFlagship = sortBy === SORT_OPTIONS.RECOMMENDED
     sorted.sort(
       (a, b) =>
+        (pinFlagship
+          ? Number(isHappyWanModel(b)) - Number(isHappyWanModel(a))
+          : 0) ||
         (rank.get(a.model_name) ?? order.length) -
-          (rank.get(b.model_name) ?? order.length) || compareModelNames(a, b)
+          (rank.get(b.model_name) ?? order.length) ||
+        compareModelNames(a, b)
     )
     return sorted
   }

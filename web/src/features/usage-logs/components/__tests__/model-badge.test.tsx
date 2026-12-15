@@ -121,6 +121,7 @@ const providers = [
       'wan_2.1',
       'Wan-AI/Wan2.2-T2V-A14B',
       'alibaba/wan-2.6',
+      'happywan',
     ],
   },
   { category: 'Moonshot', models: ['moonshot-v1', 'moonshot', 'kimi-k2'] },

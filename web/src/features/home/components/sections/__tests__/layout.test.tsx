@@ -81,34 +81,36 @@ afterEach(() => {
 })
 
 describe('home page sections', () => {
-  it('shows the site brand and responsive model illustration with visitor destinations', async () => {
+  it('highlights HappyWan 35% off Bailian official key with flagship showcase and visitor destinations', async () => {
     renderSection(<Hero />, { docs_link: 'https://docs.newapi.pro' })
 
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /Connect to intelligence.*Make room for ideas/s,
+        name: /HappyWan.*35% Off Bailian Official Key/s,
       })
     ).toBeVisible()
-    expect(screen.getByText(/Your connection to AI/)).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Get Started' })).toHaveAttribute(
-      'href',
-      '/sign-up'
-    )
+    expect(screen.getByText(/Flagship · Bailian Official Key/)).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'View Pricing' })
-    ).toHaveAttribute('href', '/pricing')
-    const illustration = screen.getByRole('figure', {
-      name: 'One connection. More possibilities.',
+      screen.getByRole('button', { name: 'Use HappyWan Now' })
+    ).toHaveAttribute('href', '/sign-up')
+    expect(
+      screen.getByRole('button', { name: 'View 35% Off Pricing' })
+    ).toHaveAttribute('href', '/pricing#happywan')
+
+    const showcase = screen.getByRole('figure', {
+      name: 'HappyWan Flagship Showcase',
     })
-    expect(illustration).toHaveClass('w-full', 'min-w-0', 'max-w-[32rem]')
-    expect(
-      within(illustration).getByRole('img', { name: '深蓝' })
-    ).toHaveAttribute('src', '/shenlan-logo.png')
-    for (const model of ['OpenAI', 'Gemini', 'Claude', 'DeepSeek']) {
-      expect(
-        within(illustration).getByText(model, { ignore: 'title' })
-      ).toBeVisible()
+    expect(showcase).toHaveClass('w-full', 'min-w-0', 'max-w-[32rem]')
+    expect(within(showcase).getByRole('img', { name: '深蓝' })).toHaveAttribute(
+      'src',
+      '/shenlan-logo.png'
+    )
+    for (const metric of ['45s', '70', 'All-in-One', 'HD + Audio']) {
+      expect(within(showcase).getByText(metric)).toBeVisible()
+    }
+    for (const model of ['OpenAI', 'Claude', 'Gemini', 'DeepSeek']) {
+      expect(screen.getByText(model, { ignore: 'title' })).toBeVisible()
     }
   })
 
@@ -119,10 +121,10 @@ describe('home page sections', () => {
       await screen.findByRole('button', { name: 'Go to Dashboard' })
     ).toHaveAttribute('href', '/dashboard')
     expect(
-      screen.getByRole('button', { name: 'View Pricing' })
-    ).toHaveAttribute('href', '/pricing')
+      screen.getByRole('button', { name: 'View 35% Off Pricing' })
+    ).toHaveAttribute('href', '/pricing#happywan')
     expect(
-      screen.queryByRole('button', { name: 'Get Started' })
+      screen.queryByRole('button', { name: 'Use HappyWan Now' })
     ).not.toBeInTheDocument()
   })
 
@@ -143,15 +145,15 @@ describe('home page sections', () => {
     )
   })
 
-  it('groups the four model, integration, usage and key capabilities in responsive cards', () => {
+  it('presents the four HappyWan discount and SOTA capability cards', () => {
     render(<Features />)
 
     expect(screen.getAllByRole('article')).toHaveLength(4)
     for (const capability of [
-      'Model Access',
-      'Developer Friendly',
-      'Transparent Billing',
-      'API Keys',
+      '35% Off Official Key',
+      '45s Single-Pass Generation',
+      '70 Multimodal References',
+      'All-in-One & Full Model Hub',
     ]) {
       expect(
         screen.getByRole('heading', { level: 3, name: capability })
@@ -159,15 +161,15 @@ describe('home page sections', () => {
     }
   })
 
-  it('explains model selection, API key creation and the first request in order', () => {
+  it('explains Bailian selection, API key creation and video generation in order', () => {
     render(<HowItWorks />)
 
     const steps = within(screen.getByRole('list')).getAllByRole('listitem')
     expect(steps).toHaveLength(3)
     for (const [index, title] of [
-      'Choose your model',
+      'Select the Bailian group',
       'Create your API key',
-      'Make your first request',
+      'Generate 45s SOTA video',
     ].entries()) {
       expect(
         within(steps[index]).getByRole('heading', { level: 3, name: title })
@@ -176,7 +178,7 @@ describe('home page sections', () => {
   })
 
   it.each([
-    { signedIn: false, action: 'Get Started', destination: '/sign-up' },
+    { signedIn: false, action: 'Use HappyWan Now', destination: '/sign-up' },
     { signedIn: true, action: 'Go to Dashboard', destination: '/dashboard' },
   ])(
     'ends the page with the $destination destination when signedIn=$signedIn',
@@ -186,8 +188,8 @@ describe('home page sections', () => {
         await screen.findByRole('button', { name: action })
       ).toHaveAttribute('href', destination)
       expect(
-        screen.getByRole('button', { name: 'View Pricing' })
-      ).toHaveAttribute('href', '/pricing')
+        screen.getByRole('button', { name: 'View 35% Off Pricing' })
+      ).toHaveAttribute('href', '/pricing#happywan')
     }
   )
 })

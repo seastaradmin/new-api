@@ -35,13 +35,13 @@ export function CTA(props: CTAProps) {
   return (
     <section
       className={cn(
-        'shenlan-deferred-section px-5 py-16 sm:px-8 md:py-20',
+        'shenlan-deferred-section px-5 py-16 sm:px-8 md:py-24',
         props.className
       )}
     >
       <AnimateInView
         rootMargin='0px 0px 100px 0px'
-        className='relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-[#103e8b] px-7 py-12 text-white sm:px-12 sm:py-16'
+        className='relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-linear-to-br from-[#0c2d73] via-[#1246a8] to-[#085e8b] px-7 py-12 text-white sm:px-12 sm:py-16'
       >
         <div
           aria-hidden
@@ -54,10 +54,12 @@ export function CTA(props: CTAProps) {
         <div className='flex flex-col justify-between gap-8 lg:flex-row lg:items-center lg:gap-12'>
           <div className='max-w-xl'>
             <h2 className='text-3xl leading-[1.3] font-semibold tracking-tight text-balance sm:text-4xl'>
-              {t('Ready for your next idea?')}
+              {t('Ready to create with HappyWan at 35% off?')}
             </h2>
             <p className='mt-4 text-sm leading-7 text-blue-100 sm:text-base'>
-              {t('Start with a model. See where it takes you.')}
+              {t(
+                'Get direct Alibaba Bailian official keys today—lower cost than market 10% off, plus every flagship model in one place.'
+              )}
             </p>
           </div>
           <div className='flex flex-wrap items-center gap-3'>
@@ -67,15 +69,17 @@ export function CTA(props: CTAProps) {
                 <Link to={props.isAuthenticated ? '/dashboard' : '/sign-up'} />
               }
             >
-              {props.isAuthenticated ? t('Go to Dashboard') : t('Get Started')}
+              {props.isAuthenticated
+                ? t('Go to Dashboard')
+                : t('Use HappyWan Now')}
               <ArrowRight className='size-4' aria-hidden />
             </Button>
             <Button
               variant='outline'
               className='h-12 rounded-full border-white/30 bg-transparent px-6 text-sm text-white hover:bg-white/10 hover:text-white focus-visible:ring-white/50 dark:border-white/30 dark:bg-transparent dark:hover:bg-white/10'
-              render={<Link to='/pricing' />}
+              render={<Link to='/pricing' hash='happywan' />}
             >
-              {t('View Pricing')}
+              {t('View 35% Off Pricing')}
             </Button>
           </div>
         </div>

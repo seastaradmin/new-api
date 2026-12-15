@@ -22,7 +22,12 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { SORT_OPTIONS } from '../constants'
 import { useFilters } from '../hooks/use-filters'
-import { compareModelUsage, sortModels } from '../lib/filters'
+import {
+  compareModelUsage,
+  findBailianGroup,
+  isHappyWanModel,
+  sortModels,
+} from '../lib/filters'
 import type { ModelOrder, PricingModel } from '../types'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -235,5 +240,48 @@ describe('model order sorting', () => {
       'beta',
       'Zeta',
     ])
+  })
+})
+
+describe('HappyWan flagship pinning', () => {
+  test('pins HappyWan models first in recommended sort without disrupting other sorts', () => {
+    const catalog = [
+      pricingModel('gpt-5', {}),
+      pricingModel('happywan-prime', { enable_groups: ['bailian'] }),
+      pricingModel('claude-opus', {}),
+      pricingModel('wan-pro', { tags: 'video,happywan' }),
+    ]
+    const order: ModelOrder = {
+      recommended: ['gpt-5', 'claude-opus'],
+      requests: ['claude-opus', 'happywan-prime'],
+      tokens: [],
+    }
+
+    expect(
+      sortModels(catalog, SORT_OPTIONS.RECOMMENDED, order).map(
+        (m) => m.model_name
+      )
+    ).toEqual(['happywan-prime', 'wan-pro', 'gpt-5', 'claude-opus'])
+
+    expect(
+      sortModels(catalog, SORT_OPTIONS.MOST_REQUESTS, order).map(
+        (m) => m.model_name
+      )
+    ).toEqual(['claude-opus', 'happywan-prime', 'gpt-5', 'wan-pro'])
+
+    expect(isHappyWanModel(catalog[1])).toBe(true)
+    expect(isHappyWanModel(catalog[3])).toBe(true)
+    expect(isHappyWanModel(catalog[0])).toBe(false)
+  })
+
+  test('finds Bailian group by key or description', () => {
+    expect(
+      findBailianGroup(['default', 'svip'], {
+        default: { desc: '默认分组', ratio: 1 },
+        svip: { desc: '阿里云百炼官key 65折', ratio: 0.65 },
+      })
+    ).toBe('svip')
+    expect(findBailianGroup(['default', 'bailian-65'])).toBe('bailian-65')
+    expect(findBailianGroup(['default', 'openai'])).toBeUndefined()
   })
 })

@@ -21,8 +21,10 @@ import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
+import { useAuthStore } from '@/stores/auth-store'
 
 import {
+  HappyWanSpotlight,
   LoadingSkeleton,
   EmptyState,
   SearchBar,
@@ -35,9 +37,12 @@ import {
 import { EXCLUDED_GROUPS, VIEW_MODES } from './constants'
 import { useFilters } from './hooks/use-filters'
 import { usePricingData } from './hooks/use-pricing-data'
+import { findBailianGroup, isHappyWanModel } from './lib/filters'
 
 export function Pricing() {
   const { t } = useTranslation()
+  const { auth } = useAuthStore()
+  const isAuthenticated = !!auth.user
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
     null
   )
@@ -105,6 +110,30 @@ export function Pricing() {
       ),
     [usableGroup]
   )
+
+  const happyWanModels = useMemo(
+    () => (models || []).filter(isHappyWanModel),
+    [models]
+  )
+
+  const bailianGroup = useMemo(
+    () => findBailianGroup(availableGroups, usableGroup),
+    [availableGroups, usableGroup]
+  )
+
+  const isHappyWanFiltered = searchInput.trim().toLowerCase() === 'happywan'
+  const isBailianFiltered = !!bailianGroup && groupFilter === bailianGroup
+
+  const handleSelectHappyWan = useCallback(() => {
+    clearFilters()
+    setSearchInput('happywan')
+  }, [clearFilters, setSearchInput])
+
+  const handleSelectBailianGroup = useCallback(() => {
+    if (!bailianGroup) return
+    clearSearch()
+    setGroupFilter(bailianGroup)
+  }, [bailianGroup, clearSearch, setGroupFilter])
 
   const handleClearAll = useCallback(() => {
     clearFilters()
@@ -202,6 +231,17 @@ export function Pricing() {
               className='mx-auto mt-4 max-w-2xl sm:mt-6'
             />
           </header>
+
+          <HappyWanSpotlight
+            happyWanModels={happyWanModels}
+            bailianGroup={bailianGroup}
+            isHappyWanFiltered={isHappyWanFiltered}
+            isBailianFiltered={isBailianFiltered}
+            isAuthenticated={isAuthenticated}
+            onSelectHappyWan={handleSelectHappyWan}
+            onSelectBailianGroup={handleSelectBailianGroup}
+            onClearHighlightFilter={handleClearAll}
+          />
 
           <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>
             <PricingSidebar

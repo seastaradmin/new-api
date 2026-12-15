@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -98,6 +99,12 @@ export function PublicHeader(props: PublicHeaderProps) {
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  const pricingLink = links.find((link) => link.href === '/pricing')
+  const happyWanLink: TopNavLink = {
+    title: 'HappyWan',
+    href: '/pricing#happywan',
+    requiresAuth: pricingLink?.requiresAuth,
+  }
 
   let logoContent: ReactNode = (
     <HeaderLogo
@@ -203,7 +210,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         <div
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            scrolled ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
+            scrolled ? 'max-w-[58rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
           )}
         >
           <nav
@@ -239,6 +246,29 @@ export function PublicHeader(props: PublicHeaderProps) {
 
             {/* Desktop nav */}
             <div className='hidden min-w-0 items-center gap-0.5 lg:flex'>
+              <Link
+                to='/pricing'
+                hash='happywan'
+                onClick={(event) => handleNavLinkClick(event, happyWanLink)}
+                className={cn(
+                  'mr-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/90 px-3 py-1 text-xs font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-100/80 dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-200 dark:hover:bg-blue-500/25',
+                  pathname === '/pricing' &&
+                    'border-blue-500/50 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-400/50 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-600'
+                )}
+              >
+                <Sparkles className='size-3.5 shrink-0' aria-hidden />
+                <span>HappyWan</span>
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold',
+                    pathname === '/pricing'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-blue-600 text-white dark:bg-blue-400 dark:text-slate-950'
+                  )}
+                >
+                  {t('35% Off')}
+                </span>
+              </Link>
               {links.map((link) => {
                 const isActive = pathname === link.href
                 if (link.external) {
@@ -312,6 +342,18 @@ export function PublicHeader(props: PublicHeaderProps) {
 
             {/* Mobile: compact actions + hamburger */}
             <div className='flex shrink-0 items-center gap-2 lg:hidden'>
+              <Link
+                to='/pricing'
+                hash='happywan'
+                onClick={(event) => handleNavLinkClick(event, happyWanLink)}
+                className='hidden shrink-0 items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-1 text-[11px] font-semibold text-blue-700 transition-colors hover:bg-blue-100 min-[390px]:inline-flex dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-200'
+              >
+                <Sparkles className='size-3 shrink-0' aria-hidden />
+                <span>HappyWan</span>
+                <span className='rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white dark:bg-blue-400 dark:text-slate-950'>
+                  {t('35% Off')}
+                </span>
+              </Link>
               {showThemeSwitch && <ThemeSwitch />}
               {showAuthButtons && !loading && isAuthenticated && (
                 <ProfileDropdown />
@@ -361,6 +403,29 @@ export function PublicHeader(props: PublicHeaderProps) {
       >
         <div className='flex h-full flex-col justify-between px-8 pt-20 pb-10'>
           <nav className='flex flex-col gap-1'>
+            <Link
+              to='/pricing'
+              hash='happywan'
+              onClick={(event) => handleNavLinkClick(event, happyWanLink, true)}
+              className={cn(
+                'mb-3 flex items-center justify-between rounded-xl border border-blue-200/80 bg-blue-50/90 px-4 py-3 text-sm font-semibold text-blue-800 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-100',
+                mobileOpen
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-4 opacity-0'
+              )}
+              style={{ transitionDelay: mobileOpen ? '60ms' : '0ms' }}
+            >
+              <span className='flex items-center gap-2'>
+                <Sparkles
+                  className='size-4 text-blue-600 dark:text-blue-300'
+                  aria-hidden
+                />
+                <span>{t('HappyWan Bailian Official Key')}</span>
+              </span>
+              <span className='rounded-full bg-blue-600 px-2 py-0.5 text-xs font-bold text-white dark:bg-blue-400 dark:text-slate-950'>
+                {t('35% Off')}
+              </span>
+            </Link>
             {links.map((link, i) => {
               const isActive = pathname === link.href
               const linkClassName = cn(

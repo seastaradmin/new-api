@@ -25,19 +25,23 @@ export function HowItWorks() {
   const steps = [
     {
       number: '01',
-      title: t('Choose your model'),
-      description: t('Find the model and pricing that fit your task.'),
+      title: t('Select the Bailian group'),
+      description: t(
+        'Open Model Square to check HappyWan and Alibaba Bailian official key rates.'
+      ),
     },
     {
       number: '02',
       title: t('Create your API key'),
-      description: t('Keep one key for each app so access is easy to manage.'),
+      description: t(
+        'Generate an API key bound to the Bailian group with clear quota control.'
+      ),
     },
     {
       number: '03',
-      title: t('Make your first request'),
+      title: t('Generate 45s SOTA video'),
       description: t(
-        'Add your key to a compatible tool, or use it in your own code.'
+        'Call via standard API or connect your favorite tools and start saving 35% immediately.'
       ),
     },
   ]
@@ -47,10 +51,10 @@ export function HowItWorks() {
       <div className='mx-auto max-w-6xl'>
         <AnimateInView rootMargin='0px 0px 100px 0px' className='max-w-2xl'>
           <p className='text-xs font-semibold tracking-wide text-blue-600 dark:text-blue-400'>
-            {t('A simple way to start')}
+            {t('Start in under a minute')}
           </p>
           <h2 className='mt-4 text-3xl leading-[1.3] font-semibold tracking-tight text-balance sm:text-4xl'>
-            {t('Three steps to your next idea.')}
+            {t('Three steps to 35% off HappyWan.')}
           </h2>
         </AnimateInView>
         <ol className='mt-10 grid gap-8 md:grid-cols-3 md:gap-12'>

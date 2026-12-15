@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Code2, KeyRound, Layers3, ReceiptText } from 'lucide-react'
+import { BadgePercent, Film, Layers3, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
@@ -30,26 +30,32 @@ export function Features(props: FeaturesProps) {
   const { t } = useTranslation()
   const features = [
     {
-      title: t('Model Access'),
-      description: t('Browse models and pricing in one place.'),
+      title: t('35% Off Official Key'),
+      description: t(
+        'Skip 90% and full-price channels. Direct Alibaba Bailian official key routing cuts your video generation cost by 35%.'
+      ),
+      icon: BadgePercent,
+    },
+    {
+      title: t('45s Single-Pass Generation'),
+      description: t(
+        'Break past 5–10 second clips with smooth multi-shot cinematic sequences generated in a single pass.'
+      ),
+      icon: Film,
+    },
+    {
+      title: t('70 Multimodal References'),
+      description: t(
+        'Combine text, first/last frames, images, video clips, and audio for consistent characters and scenes.'
+      ),
       icon: Layers3,
     },
     {
-      title: t('Developer Friendly'),
+      title: t('All-in-One & Full Model Hub'),
       description: t(
-        'Compatible API routes for common AI application workflows'
+        'Generate, edit, and extend videos with native audio sync—and share one API key across OpenAI, Claude, Gemini, and DeepSeek.'
       ),
-      icon: Code2,
-    },
-    {
-      title: t('Transparent Billing'),
-      description: t('Pay-as-you-go with real-time usage monitoring'),
-      icon: ReceiptText,
-    },
-    {
-      title: t('API Keys'),
-      description: t('Manage API keys and access for each application.'),
-      icon: KeyRound,
+      icon: Sparkles,
     },
   ]
 
@@ -66,14 +72,14 @@ export function Features(props: FeaturesProps) {
           className='max-w-md lg:pt-5'
         >
           <p className='text-xs font-semibold tracking-wide text-blue-600 dark:text-blue-400'>
-            {t('Built around your ideas')}
+            {t('Why HappyWan here')}
           </p>
           <h2 className='mt-4 text-3xl leading-[1.3] font-semibold tracking-tight text-balance sm:text-4xl'>
-            {t('Build more. Set up less.')}
+            {t('SOTA video quality. Unbeatable 35% off.')}
           </h2>
           <p className='text-muted-foreground mt-5 text-sm leading-7 sm:text-base'>
             {t(
-              'Choose a model, connect your tools, and track your usage from one dashboard.'
+              'Built around Alibaba Bailian official keys so studios, creators, and developers get flagship video generation at a fraction of market cost.'
             )}
           </p>
         </AnimateInView>

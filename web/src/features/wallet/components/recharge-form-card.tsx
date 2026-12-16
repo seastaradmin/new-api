@@ -71,6 +71,7 @@ interface RechargeFormCardProps {
   topupLink?: string
   loading?: boolean
   priceRatio?: number
+  showUsd: boolean
   usdExchangeRate?: number
   onOpenBilling?: () => void
   creemProducts?: CreemProduct[]
@@ -101,6 +102,7 @@ export function RechargeFormCard({
   topupLink,
   loading,
   priceRatio = 1,
+  showUsd,
   usdExchangeRate = 1,
   onOpenBilling,
   creemProducts,
@@ -257,6 +259,7 @@ export function RechargeFormCard({
                         >
                           <div className='flex w-full items-center justify-between'>
                             <div className='text-base font-semibold sm:text-lg'>
+                              {showUsd && '$'}
                               {formatNumber(displayValue)}
                             </div>
                             {hasDiscount && (
@@ -297,6 +300,7 @@ export function RechargeFormCard({
                   className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
                 >
                   {t('Custom Amount')}
+                  {showUsd && ' ($)'}
                 </Label>
                 <div className='grid grid-cols-[minmax(0,1fr)_minmax(110px,0.55fr)] gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center'>
                   <Input

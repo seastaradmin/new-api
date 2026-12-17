@@ -81,16 +81,17 @@ afterEach(() => {
 })
 
 describe('home page sections', () => {
-  it('highlights HappyWan 35% off Bailian official key with flagship showcase and visitor destinations', async () => {
+  it('shows the discounted Prime 4K HDR offer and visitor destinations', async () => {
     renderSection(<Hero />, { docs_link: 'https://docs.newapi.pro' })
 
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: /HappyWan.*35% Off Bailian Official Key/s,
+        name: /HappyWan Prime.*4K HDR/s,
       })
     ).toBeVisible()
-    expect(screen.getByText(/Flagship · Bailian Official Key/)).toBeVisible()
+    expect(screen.getByText('Hot')).toHaveClass('bg-red-600')
+    expect(screen.getByText('35% Off Bailian Official Key')).toBeVisible()
     expect(
       screen.getByRole('button', { name: 'Use HappyWan Now' })
     ).toHaveAttribute('href', '/sign-up')
@@ -106,8 +107,20 @@ describe('home page sections', () => {
       'src',
       '/shenlan-logo.png'
     )
-    for (const metric of ['45s', '70', 'All-in-One', 'HD + Audio']) {
-      expect(within(showcase).getByText(metric)).toBeVisible()
+    expect(
+      within(showcase).getByRole('img', {
+        name: 'A sailboat crossing a fjord at sunset',
+      })
+    ).toBeVisible()
+    expect(within(showcase).getByText('10-bit · H.265')).toBeVisible()
+    const specs = within(showcase).getByRole('list')
+    expect(specs).toHaveClass('flex-wrap')
+    for (const spec of [
+      '45s Single-Pass',
+      '70 Multimodal References',
+      'Native Audio Sync',
+    ]) {
+      expect(within(specs).getByText(spec)).toBeVisible()
     }
     for (const model of ['OpenAI', 'Claude', 'Gemini', 'DeepSeek']) {
       expect(screen.getByText(model, { ignore: 'title' })).toBeVisible()
@@ -145,12 +158,37 @@ describe('home page sections', () => {
     )
   })
 
-  it('presents the four HappyWan discount and SOTA capability cards', () => {
+  it('explains the HappyWan discount against the official list price', () => {
+    render(<Features />)
+
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'SOTA video quality. Unbeatable 35% off.',
+      })
+    ).toBeVisible()
+    expect(
+      screen.getByText(/pay 65% of the list price for HappyWan and save 35%/)
+    ).toBeVisible()
+  })
+
+  it('keeps the discount illustration responsive and reserves its widescreen layout', () => {
+    render(<Features />)
+
+    const image = screen.getByRole('img', {
+      name: 'A whale breaching in front of a traveler on the shore',
+    })
+    expect(image).toBeVisible()
+    expect(image).toHaveClass('aspect-video', 'w-full')
+    expect(image).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('shows 4K HDR alongside duration, references and editing features', () => {
     render(<Features />)
 
     expect(screen.getAllByRole('article')).toHaveLength(4)
     for (const capability of [
-      '35% Off Official Key',
+      '4K HDR',
       '45s Single-Pass Generation',
       '70 Multimodal References',
       'All-in-One & Full Model Hub',

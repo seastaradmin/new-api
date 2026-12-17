@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { Sparkles } from 'lucide-react'
+import { Flame } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -26,6 +26,7 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
@@ -105,6 +106,12 @@ export function PublicHeader(props: PublicHeaderProps) {
     href: '/pricing#happywan',
     requiresAuth: pricingLink?.requiresAuth,
   }
+
+  const happyWanDiscount = (
+    <Badge className='h-4 bg-red-600 px-1.5 text-[10px] font-bold text-white'>
+      {t('35% Off')}
+    </Badge>
+  )
 
   let logoContent: ReactNode = (
     <HeaderLogo
@@ -251,23 +258,13 @@ export function PublicHeader(props: PublicHeaderProps) {
                 hash='happywan'
                 onClick={(event) => handleNavLinkClick(event, happyWanLink)}
                 className={cn(
-                  'mr-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/90 px-3 py-1 text-xs font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-100/80 dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-200 dark:hover:bg-blue-500/25',
-                  pathname === '/pricing' &&
-                    'border-blue-500/50 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-400/50 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-600'
+                  'mr-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-200 dark:hover:bg-red-500/20',
+                  pathname === '/pricing' && 'ring-1 ring-red-500/50'
                 )}
               >
-                <Sparkles className='size-3.5 shrink-0' aria-hidden />
+                <Flame className='size-3.5 shrink-0' aria-hidden />
                 <span>HappyWan</span>
-                <span
-                  className={cn(
-                    'rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold',
-                    pathname === '/pricing'
-                      ? 'bg-white/20 text-white'
-                      : 'bg-blue-600 text-white dark:bg-blue-400 dark:text-slate-950'
-                  )}
-                >
-                  {t('35% Off')}
-                </span>
+                {happyWanDiscount}
               </Link>
               {links.map((link) => {
                 const isActive = pathname === link.href
@@ -346,13 +343,11 @@ export function PublicHeader(props: PublicHeaderProps) {
                 to='/pricing'
                 hash='happywan'
                 onClick={(event) => handleNavLinkClick(event, happyWanLink)}
-                className='hidden shrink-0 items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50/90 px-2.5 py-1 text-[11px] font-semibold text-blue-700 transition-colors hover:bg-blue-100 min-[390px]:inline-flex dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-200'
+                className='hidden shrink-0 items-center gap-1 rounded-full border border-red-200/80 bg-red-50/90 px-2.5 py-1 text-[11px] font-semibold text-red-700 transition-colors hover:bg-red-100 min-[390px]:inline-flex dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-200'
               >
-                <Sparkles className='size-3 shrink-0' aria-hidden />
+                <Flame className='size-3 shrink-0' aria-hidden />
                 <span>HappyWan</span>
-                <span className='rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white dark:bg-blue-400 dark:text-slate-950'>
-                  {t('35% Off')}
-                </span>
+                {happyWanDiscount}
               </Link>
               {showThemeSwitch && <ThemeSwitch />}
               {showAuthButtons && !loading && isAuthenticated && (
@@ -408,7 +403,7 @@ export function PublicHeader(props: PublicHeaderProps) {
               hash='happywan'
               onClick={(event) => handleNavLinkClick(event, happyWanLink, true)}
               className={cn(
-                'mb-3 flex items-center justify-between rounded-xl border border-blue-200/80 bg-blue-50/90 px-4 py-3 text-sm font-semibold text-blue-800 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-100',
+                'mb-3 flex items-center justify-between rounded-xl border border-red-200/80 bg-red-50/90 px-4 py-3 text-sm font-semibold text-red-800 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-red-400/30 dark:bg-red-500/15 dark:text-red-100',
                 mobileOpen
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-4 opacity-0'
@@ -416,15 +411,13 @@ export function PublicHeader(props: PublicHeaderProps) {
               style={{ transitionDelay: mobileOpen ? '60ms' : '0ms' }}
             >
               <span className='flex items-center gap-2'>
-                <Sparkles
-                  className='size-4 text-blue-600 dark:text-blue-300'
+                <Flame
+                  className='size-4 text-red-600 dark:text-red-300'
                   aria-hidden
                 />
                 <span>{t('HappyWan Bailian Official Key')}</span>
               </span>
-              <span className='rounded-full bg-blue-600 px-2 py-0.5 text-xs font-bold text-white dark:bg-blue-400 dark:text-slate-950'>
-                {t('35% Off')}
-              </span>
+              {happyWanDiscount}
             </Link>
             {links.map((link, i) => {
               const isActive = pathname === link.href

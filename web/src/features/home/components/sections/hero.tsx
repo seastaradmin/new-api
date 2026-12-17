@@ -29,11 +29,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   AudioLines,
-  Clapperboard,
   Film,
   Layers3,
-  ShieldCheck,
-  Sparkles,
+  Flame,
   Terminal,
 } from 'lucide-react'
 import { lazy, Suspense, type ComponentType } from 'react'
@@ -57,10 +55,10 @@ interface HeroProps {
 }
 
 const PRIMARY_ACTION_CLASSES =
-  'h-12 gap-2.5 rounded-full bg-blue-600 px-7 text-sm font-semibold text-white shadow-[0_6px_20px_-8px_#2563eb99] [a]:hover:bg-blue-700 focus-visible:ring-blue-500/30 dark:bg-blue-500 dark:[a]:hover:bg-blue-600'
+  'h-12 gap-2.5 rounded-full bg-blue-600 px-4 sm:px-6 text-sm font-semibold text-white shadow-[0_6px_20px_-8px_#2563eb99] [a]:hover:bg-blue-700 focus-visible:ring-blue-500/30 dark:bg-blue-500 dark:[a]:hover:bg-blue-600'
 
 const SECONDARY_ACTION_CLASSES =
-  'h-12 rounded-full border-blue-200 bg-white/80 px-7 text-sm text-blue-950 hover:bg-blue-50 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-100 dark:hover:bg-blue-400/20'
+  'h-12 rounded-full border-blue-200 bg-white/80 px-4 sm:px-6 text-sm text-blue-950 hover:bg-blue-50 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-100 dark:hover:bg-blue-400/20'
 
 const DOCS_LINK_CLASSES =
   'inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-blue-600 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 dark:hover:text-blue-300'
@@ -87,30 +85,9 @@ export function Hero(props: HeroProps) {
   )
 
   const highlights = [
-    {
-      metric: '45s',
-      title: t('Single-Pass Video'),
-      description: t('Multi-shot continuity without stitching'),
-      icon: Film,
-    },
-    {
-      metric: '70',
-      title: t('Multimodal References'),
-      description: t('Images, keyframes, video & audio'),
-      icon: Layers3,
-    },
-    {
-      metric: 'All-in-One',
-      title: t('Create, Edit & Extend'),
-      description: t('Text, image, ref, edit in one model'),
-      icon: Clapperboard,
-    },
-    {
-      metric: 'HD + Audio',
-      title: t('Native Audio Sync'),
-      description: t('Synchronized dialogue, SFX & cinema quality'),
-      icon: AudioLines,
-    },
+    { title: t('45s Single-Pass'), icon: Film },
+    { title: t('70 Multimodal References'), icon: Layers3 },
+    { title: t('Native Audio Sync'), icon: AudioLines },
   ]
 
   return (
@@ -134,65 +111,30 @@ export function Hero(props: HeroProps) {
       <div className='mx-auto max-w-6xl'>
         <div className='grid items-center gap-10 lg:grid-cols-[1.08fr_1fr] lg:gap-14'>
           <div className='shenlan-hero-copy min-w-0'>
-            <div className='flex flex-wrap items-center gap-2.5'>
-              <p className='inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-blue-700 dark:text-blue-300'>
-                <span className='h-px w-6 bg-blue-500' aria-hidden />
-                {systemName}
-                <span className='text-blue-300 dark:text-blue-700' aria-hidden>
-                  /
-                </span>
-                {t('Flagship · Bailian Official Key')}
-              </p>
-              <Badge className='h-6 gap-1 rounded-full bg-blue-600 px-2.5 text-xs font-semibold text-white dark:bg-blue-500'>
-                <Sparkles className='size-3' aria-hidden />
-                {t('35% Off')}
+            <div className='flex flex-wrap items-center gap-3'>
+              <Badge className='h-6 bg-red-600 px-2.5 font-semibold text-white'>
+                <Flame aria-hidden />
+                {t('Hot')}
               </Badge>
+              <span className='inline-flex items-center gap-2 text-base font-semibold text-blue-700 sm:text-lg dark:text-blue-200'>
+                <Bailian.Color size={18} aria-hidden />
+                {t('35% Off Bailian Official Key')}
+              </span>
             </div>
 
-            <h1 className='mt-5 text-[clamp(2.35rem,4.5vw,4.15rem)] leading-[1.15] font-semibold tracking-[-0.04em] text-balance'>
-              <span className='block'>HappyWan</span>
-              <span className='shenlan-gradient-text mt-1 block text-blue-600 dark:text-blue-400'>
-                {t('35% Off Bailian Official Key.')}
+            <h1 className='mt-5 text-[clamp(2rem,4.8vw,4.25rem)] leading-[1.1] font-bold tracking-[-0.045em]'>
+              HappyWan Prime
+              <span className='shenlan-gradient-text mt-1.5 block w-fit text-blue-600 dark:text-blue-400'>
+                4K HDR
               </span>
             </h1>
-
-            <p className='text-muted-foreground mt-5 max-w-xl text-base leading-8 sm:text-lg'>
+            <p className='text-muted-foreground mt-5 max-w-lg text-base leading-8 text-pretty sm:text-lg'>
               {t(
-                "Alibaba's latest SOTA All-in-One video model. Generate up to 45s in one pass with 70 multimodal references—direct official key at 35% off while others charge 90% or list price."
+                'Generate up to 45 seconds of video in one pass. Edit and extend scenes with synchronized dialogue and sound effects.'
               )}
             </p>
 
-            <div
-              aria-label={t('HappyWan price comparison')}
-              className='mt-6 grid max-w-xl grid-cols-3 gap-2.5 sm:gap-3'
-            >
-              <div className='rounded-2xl border border-blue-100/80 bg-white/75 px-3.5 py-3 dark:border-blue-400/15 dark:bg-slate-900/50'>
-                <p className='text-muted-foreground text-[11px] font-medium'>
-                  {t('Official List')}
-                </p>
-                <p className='text-muted-foreground mt-1 font-mono text-base font-semibold line-through sm:text-lg'>
-                  100%
-                </p>
-              </div>
-              <div className='rounded-2xl border border-blue-100/80 bg-white/75 px-3.5 py-3 dark:border-blue-400/15 dark:bg-slate-900/50'>
-                <p className='text-muted-foreground text-[11px] font-medium'>
-                  {t('Market Resellers')}
-                </p>
-                <p className='text-muted-foreground mt-1 text-base font-semibold line-through sm:text-lg'>
-                  {t('10% Off')}
-                </p>
-              </div>
-              <div className='rounded-2xl border border-blue-500/40 bg-blue-600/10 px-3.5 py-3 shadow-[0_8px_24px_-16px_#2563eb99] ring-1 ring-blue-500/20 dark:border-blue-400/40 dark:bg-blue-500/20'>
-                <p className='text-[11px] font-semibold text-blue-700 dark:text-blue-300'>
-                  {t('Our Official Key')}
-                </p>
-                <p className='mt-1 text-base font-bold text-blue-600 sm:text-lg dark:text-blue-200'>
-                  {t('35% Off')}
-                </p>
-              </div>
-            </div>
-
-            <div className='mt-7 flex flex-wrap items-center gap-3'>
+            <div className='mt-7 flex flex-wrap items-center gap-3 sm:gap-4'>
               <Button
                 className={PRIMARY_ACTION_CLASSES}
                 render={
@@ -213,9 +155,6 @@ export function Hero(props: HeroProps) {
               >
                 {t('View 35% Off Pricing')}
               </Button>
-            </div>
-
-            <div className='mt-5'>
               {docsIsExternal ? (
                 <a
                   href={docsUrl}
@@ -237,104 +176,40 @@ export function Hero(props: HeroProps) {
             aria-label={t('HappyWan Flagship Showcase')}
             className='shenlan-hero-visual relative mx-auto w-full max-w-[32rem] min-w-0'
           >
-            <div className='relative overflow-hidden rounded-[1.75rem] border border-blue-200/80 bg-white/90 p-5 shadow-[0_24px_60px_-28px_#1e40af55] backdrop-blur-xl sm:p-6 dark:border-blue-400/25 dark:bg-slate-900/80 dark:shadow-[0_24px_60px_-28px_#020617cc]'>
-              <div
-                aria-hidden
-                className='pointer-events-none absolute -top-24 -right-24 size-60 rounded-full bg-sky-300/25 blur-3xl dark:bg-blue-500/20'
+            <div className='relative isolate aspect-[8/5] overflow-hidden rounded-3xl bg-blue-950 text-white shadow-[0_22px_48px_-24px_#12397888] ring-1 ring-black/10 dark:ring-white/15'>
+              <img
+                src='/happywan-dusk.webp'
+                alt={t('A sailboat crossing a fjord at sunset')}
+                fetchPriority='high'
+                className='absolute inset-0 -z-10 size-full object-cover'
               />
-
-              <div className='relative flex items-start justify-between gap-3'>
-                <div className='flex min-w-0 items-center gap-3'>
-                  <div className='flex size-11 shrink-0 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50/90 dark:border-blue-400/20 dark:bg-blue-500/15'>
-                    <Bailian.Color size={26} aria-hidden />
-                  </div>
-                  <div className='min-w-0'>
-                    <div className='flex flex-wrap items-center gap-2'>
-                      <span className='text-lg font-bold tracking-tight'>
-                        HappyWan
-                      </span>
-                      <Badge
-                        variant='secondary'
-                        className='rounded-full bg-blue-100/80 text-[11px] font-semibold text-blue-700 dark:bg-blue-500/20 dark:text-blue-200'
-                      >
-                        SOTA
-                      </Badge>
-                    </div>
-                    <p className='text-muted-foreground text-xs'>
-                      {t('Alibaba Bailian All-in-One Video Model')}
-                    </p>
-                  </div>
-                </div>
-                <div className='inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300'>
-                  <ShieldCheck className='size-3.5' aria-hidden />
-                  {t('Official Key')}
-                </div>
-              </div>
-
-              <div className='relative mt-5 rounded-2xl bg-linear-to-r from-[#0e3f9e] via-[#1557c4] to-[#087ea4] p-4 text-white shadow-inner'>
-                <div className='flex flex-wrap items-baseline justify-between gap-2'>
-                  <div>
-                    <p className='text-xs font-medium text-blue-100'>
-                      {t('Bailian Group Direct Rate')}
-                    </p>
-                    <p className='mt-1 text-3xl font-bold tracking-tight'>
-                      {t('35% Off')}
-                    </p>
-                  </div>
-                  <div className='text-right'>
-                    <span className='inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white'>
-                      {t('Save 35% vs. Official List')}
-                    </span>
-                    <p className='mt-1 text-[11px] text-blue-100/90'>
-                      {t('Beats market 10% off channels')}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className='relative mt-4 grid grid-cols-2 gap-2.5 sm:gap-3'>
-                {highlights.map((item) => (
-                  <div
-                    key={item.metric}
-                    className='rounded-2xl border border-blue-100/80 bg-blue-50/35 p-3.5 dark:border-blue-400/15 dark:bg-blue-400/5'
-                  >
-                    <div className='flex items-center justify-between gap-2'>
-                      <span className='font-mono text-sm font-bold text-blue-700 dark:text-blue-300'>
-                        {item.metric}
-                      </span>
-                      <item.icon
-                        className='size-4 text-blue-600/80 dark:text-blue-400'
-                        aria-hidden
-                      />
-                    </div>
-                    <p className='mt-1.5 text-xs font-semibold sm:text-sm'>
-                      {item.title}
-                    </p>
-                    <p className='text-muted-foreground mt-0.5 text-[11px] leading-5'>
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <div className='relative mt-4 flex items-center justify-between gap-3 border-t border-blue-100/80 pt-3.5 dark:border-blue-400/15'>
-                <div className='flex items-center gap-2'>
-                  <img
-                    src={logo}
-                    alt={systemName}
-                    className='size-6 rounded-md object-contain'
-                  />
-                  <span className='text-xs font-semibold text-blue-900 dark:text-blue-100'>
-                    {systemName}
-                  </span>
-                </div>
-                <span className='text-muted-foreground text-xs'>
-                  {t('Bailian Group · Instant API Access')}
+              <div className='flex items-center gap-2 bg-linear-to-b from-slate-950/60 to-transparent p-5 pb-10 text-sm font-semibold'>
+                <img
+                  src={logo}
+                  alt={systemName}
+                  className='size-6 rounded-md bg-white p-0.5'
+                />
+                <span aria-hidden className='truncate'>
+                  {systemName}
                 </span>
               </div>
+              <div className='absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-slate-950/80 to-transparent p-5 pt-12 font-mono text-xs font-medium sm:text-sm'>
+                <span>3840 × 2160</span>
+                <span>10-bit · H.265</span>
+              </div>
             </div>
-            <figcaption className='mt-3 text-center text-xs tracking-wide text-blue-700/80 sm:text-sm dark:text-blue-300/80'>
-              {t('Flagship video power, backed by one unified AI gateway.')}
+            <figcaption>
+              <ul className='mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-blue-950 dark:text-blue-100'>
+                {highlights.map(({ title, icon: Icon }) => (
+                  <li key={title} className='inline-flex items-center gap-1.5'>
+                    <Icon
+                      className='size-4 text-blue-600 dark:text-blue-300'
+                      aria-hidden
+                    />
+                    {title}
+                  </li>
+                ))}
+              </ul>
             </figcaption>
           </figure>
         </div>

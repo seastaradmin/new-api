@@ -84,6 +84,16 @@ const sampleHappyWanModel: PricingModel = {
 }
 
 describe('HappyWanSpotlight', () => {
+  it('identifies Prime as the 4K HDR model in the featured offer', async () => {
+    renderSpotlight()
+    expect(
+      await screen.findByRole('heading', { name: 'HappyWan Prime' })
+    ).toBeVisible()
+    expect(screen.getByText('4K HDR')).toBeVisible()
+    expect(screen.getByText('Hot')).toHaveClass('bg-red-600')
+    expect(screen.getByText('35% Off')).toBeVisible()
+  })
+
   it('filters HappyWan models when present and resets when already filtered', async () => {
     const user = userEvent.setup()
     const { props, unmount } = renderSpotlight({

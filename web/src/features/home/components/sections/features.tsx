@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { BadgePercent, Film, Layers3, Sparkles } from 'lucide-react'
+import { MonitorPlay, Film, Layers3, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
@@ -30,11 +30,11 @@ export function Features(props: FeaturesProps) {
   const { t } = useTranslation()
   const features = [
     {
-      title: t('35% Off Official Key'),
+      title: '4K HDR',
       description: t(
-        'Skip 90% and full-price channels. Direct Alibaba Bailian official key routing cuts your video generation cost by 35%.'
+        'HappyWan Prime outputs 10-bit 4K HDR video in H.265, preserving detail in bright skies and deep shadows.'
       ),
-      icon: BadgePercent,
+      icon: MonitorPlay,
     },
     {
       title: t('45s Single-Pass Generation'),
@@ -69,7 +69,7 @@ export function Features(props: FeaturesProps) {
       <div className='mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.4fr] lg:gap-20'>
         <AnimateInView
           rootMargin='0px 0px 100px 0px'
-          className='max-w-md lg:pt-5'
+          className='min-w-0 lg:pt-5'
         >
           <p className='text-xs font-semibold tracking-wide text-blue-600 dark:text-blue-400'>
             {t('Why HappyWan here')}
@@ -79,9 +79,17 @@ export function Features(props: FeaturesProps) {
           </h2>
           <p className='text-muted-foreground mt-5 text-sm leading-7 sm:text-base'>
             {t(
-              'Built around Alibaba Bailian official keys so studios, creators, and developers get flagship video generation at a fraction of market cost.'
+              'With an official Bailian key, you pay 65% of the list price for HappyWan and save 35%.'
             )}
           </p>
+          <img
+            src='/happywan-whale.webp'
+            alt={t('A whale breaching in front of a traveler on the shore')}
+            loading='lazy'
+            width={1024}
+            height={576}
+            className='mt-6 aspect-video w-full rounded-2xl object-cover shadow-lg ring-1 ring-black/5 dark:ring-white/10'
+          />
         </AnimateInView>
         <div className='grid gap-4 sm:grid-cols-2'>
           {features.map((feature, index) => (

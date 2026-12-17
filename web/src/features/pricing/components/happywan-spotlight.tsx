@@ -25,7 +25,7 @@ import {
   Film,
   Layers3,
   ShieldCheck,
-  Sparkles,
+  Flame,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -111,9 +111,9 @@ export function HappyWanSpotlight({
       <div className='relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8'>
         <div className='min-w-0 flex-1 space-y-3'>
           <div className='flex flex-wrap items-center gap-2'>
-            <Badge className='h-6 gap-1 rounded-full bg-blue-600 px-2.5 text-xs font-semibold text-white dark:bg-blue-500'>
-              <Sparkles className='size-3' aria-hidden />
-              {t('Flagship Pick')}
+            <Badge className='h-6 bg-red-600 px-2.5 font-semibold text-white'>
+              <Flame aria-hidden />
+              {t('Hot')}
             </Badge>
             <Badge
               variant='secondary'
@@ -122,17 +122,6 @@ export function HappyWanSpotlight({
               <ShieldCheck className='size-3' aria-hidden />
               {t('Bailian Official Key')}
             </Badge>
-            <span className='text-muted-foreground text-xs'>
-              <span className='line-through'>
-                {t('Official list / market 10% off')}
-              </span>
-              <span className='mx-1.5' aria-hidden>
-                →
-              </span>
-              <strong className='font-semibold text-blue-700 dark:text-blue-300'>
-                {t('Our Official Key: 35% Off')}
-              </strong>
-            </span>
           </div>
 
           <div className='flex items-start gap-3'>
@@ -142,15 +131,15 @@ export function HappyWanSpotlight({
             <div className='min-w-0'>
               <div className='flex flex-wrap items-baseline gap-x-2.5 gap-y-1'>
                 <h2 className='text-xl font-bold tracking-tight sm:text-2xl'>
-                  HappyWan
+                  HappyWan Prime
                 </h2>
                 <span className='text-sm font-semibold text-blue-600 dark:text-blue-300'>
-                  {t('35% Off Bailian Official Key')}
+                  4K HDR
                 </span>
               </div>
               <p className='text-muted-foreground mt-1 text-xs leading-6 sm:text-sm'>
                 {t(
-                  "Alibaba's latest SOTA All-in-One video model under the Bailian group—save 35% vs. official list price with direct official keys."
+                  'For 4K HDR, select happywan-prime in the Bailian group. The standard HappyWan model supports up to 1080p.'
                 )}
               </p>
             </div>

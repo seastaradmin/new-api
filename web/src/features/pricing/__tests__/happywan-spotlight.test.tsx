@@ -85,13 +85,30 @@ const sampleHappyWanModel: PricingModel = {
 
 describe('HappyWanSpotlight', () => {
   it('identifies Prime as the 4K HDR model in the featured offer', async () => {
-    renderSpotlight()
+    renderSpotlight({
+      bailianGroup: 'bailian',
+      happyWanModels: [
+        { ...sampleHappyWanModel, model_name: 'happywan-prime' },
+      ],
+    })
     expect(
       await screen.findByRole('heading', { name: 'HappyWan Prime' })
     ).toBeVisible()
     expect(screen.getByText('4K HDR')).toBeVisible()
     expect(screen.getByText('Hot')).toHaveClass('bg-red-600')
     expect(screen.getByText('35% Off')).toBeVisible()
+  })
+
+  it('explains the 1080p limit when only standard HappyWan is listed', async () => {
+    renderSpotlight({
+      bailianGroup: 'bailian',
+      happyWanModels: [{ ...sampleHappyWanModel, model_name: 'happywan' }],
+    })
+    expect(
+      await screen.findByRole('heading', { name: 'HappyWan' })
+    ).toBeVisible()
+    expect(screen.getByText(/HappyWan Prime is not listed/)).toBeVisible()
+    expect(screen.queryByText(/select happywan-prime/)).not.toBeInTheDocument()
   })
 
   it('filters HappyWan models when present and resets when already filtered', async () => {

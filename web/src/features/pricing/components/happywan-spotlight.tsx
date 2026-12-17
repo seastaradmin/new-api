@@ -65,6 +65,12 @@ export function HappyWanSpotlight({
   ]
 
   const hasHappyWanModels = happyWanModels.length > 0
+  const hasPrime = happyWanModels.some(
+    (model) =>
+      model.model_name.toLowerCase() === 'happywan-prime' &&
+      !!bailianGroup &&
+      model.enable_groups.includes(bailianGroup)
+  )
   let filterButton = null
   if (hasHappyWanModels) {
     filterButton = (
@@ -131,16 +137,22 @@ export function HappyWanSpotlight({
             <div className='min-w-0'>
               <div className='flex flex-wrap items-baseline gap-x-2.5 gap-y-1'>
                 <h2 className='text-xl font-bold tracking-tight sm:text-2xl'>
-                  HappyWan Prime
+                  {hasPrime ? 'HappyWan Prime' : 'HappyWan'}
                 </h2>
-                <span className='text-sm font-semibold text-blue-600 dark:text-blue-300'>
-                  4K HDR
-                </span>
+                {hasPrime && (
+                  <span className='text-sm font-semibold text-blue-600 dark:text-blue-300'>
+                    4K HDR
+                  </span>
+                )}
               </div>
               <p className='text-muted-foreground mt-1 text-xs leading-6 sm:text-sm'>
-                {t(
-                  'For 4K HDR, select happywan-prime in the Bailian group. The standard HappyWan model supports up to 1080p.'
-                )}
+                {hasPrime
+                  ? t(
+                      'For 4K HDR, select happywan-prime in the Bailian group. The standard HappyWan model supports up to 1080p.'
+                    )
+                  : t(
+                      'HappyWan Prime is not listed in the Bailian group. Standard HappyWan supports up to 1080p. Only Prime supports 4K HDR.'
+                    )}
               </p>
             </div>
           </div>

@@ -48,7 +48,11 @@ vi.hoisted(() => {
 })
 afterAll(() => vi.unstubAllGlobals())
 
-function makeLog(other: LogOtherData, type = 2): UsageLog {
+function makeLog(
+  other: LogOtherData,
+  type = 2,
+  upstreamRequestId = ''
+): UsageLog {
   return {
     id: 1,
     user_id: 1,
@@ -70,7 +74,7 @@ function makeLog(other: LogOtherData, type = 2): UsageLog {
     ip: '',
     other: JSON.stringify(other),
     request_id: 'req-1',
-    upstream_request_id: '',
+    upstream_request_id: upstreamRequestId,
   }
 }
 
@@ -78,9 +82,10 @@ function DetailPreview(props: {
   other: LogOtherData
   isAdmin: boolean
   type?: number
+  upstreamRequestId?: string
 }) {
   const table = useReactTable({
-    data: [makeLog(props.other, props.type)],
+    data: [makeLog(props.other, props.type, props.upstreamRequestId)],
     columns: useCommonLogsColumns(props.isAdmin, false),
     getCoreRowModel: getCoreRowModel(),
   })
@@ -499,5 +504,38 @@ test.each(['missing schema', 'unsupported expression', 'unknown tier'])(
     expect(preview.textContent).toBe(
       `Dynamic Pricing · ${scenario === 'unknown tier' ? 'old' : 'music'}`
     )
+  }
+)
+
+test.each([5, 6])(
+  'shows upstream request ID on log type %i for admins only',
+  (type) => {
+    const view = render(
+      <QueryClientProvider client={client}>
+        <I18nextProvider i18n={i18n}>
+          <DetailPreview
+            other={{}}
+            isAdmin
+            type={type}
+            upstreamRequestId='up-req-123'
+          />
+        </I18nextProvider>
+      </QueryClientProvider>
+    )
+    expect(screen.getByText('up-req-123')).toBeVisible()
+
+    view.rerender(
+      <QueryClientProvider client={client}>
+        <I18nextProvider i18n={i18n}>
+          <DetailPreview
+            other={{}}
+            isAdmin={false}
+            type={type}
+            upstreamRequestId='up-req-123'
+          />
+        </I18nextProvider>
+      </QueryClientProvider>
+    )
+    expect(screen.queryByText('up-req-123')).toBeNull()
   }
 )

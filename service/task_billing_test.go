@@ -454,6 +454,9 @@ func TestTaskBillingOtherSeparatesPluginAndRootDiagnostics(t *testing.T) {
 	task.PrivateData.UpstreamTaskID = "upstream-private"
 	task.PrivateData.NodeName = "node-a"
 	task.PrivateData.Execution = &model.TaskExecutionSnapshot{
+		RequestID:             "req-origin-1",
+		UpstreamRequestID:     "up-submit-1",
+		PollUpstreamRequestID: "up-poll-1",
 		TaskPlugin: &model.TaskPluginSnapshot{
 			Key:     "document-parser",
 			Name:    "Document Parser",
@@ -472,6 +475,8 @@ func TestTaskBillingOtherSeparatesPluginAndRootDiagnostics(t *testing.T) {
 	assert.Equal(t, "task_public", other["task_id"])
 	adminInfo, ok := other["admin_info"].(map[string]any)
 	require.True(t, ok)
+	assert.Equal(t, "up-submit-1", adminInfo["upstream_request_id"])
+	assert.Equal(t, "up-poll-1", adminInfo["poll_upstream_request_id"])
 	pluginInfo, ok := adminInfo["task_plugin"].(map[string]any)
 	require.True(t, ok)
 	assert.Equal(t, "document-parser", pluginInfo["key"])

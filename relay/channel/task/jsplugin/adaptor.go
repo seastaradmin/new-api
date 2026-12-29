@@ -544,6 +544,11 @@ func (a *TaskAdaptor) ParseResponse(c *gin.Context, resp *http.Response, info *r
 		if err == nil && int64(len(body)) > replyLimit {
 			err = fmt.Errorf("task submit response exceeds size limit")
 		}
+		if err == nil && c.GetString(common.UpstreamRequestIdKey) == "" {
+			if upID := common.ExtractUpstreamRequestID(resp.Header, body); upID != "" {
+				c.Set(common.UpstreamRequestIdKey, upID)
+			}
+		}
 		responseBody = string(body)
 		var decoded any
 		if err == nil && common.Unmarshal(body, &decoded) == nil {

@@ -19,8 +19,10 @@ func TestTaskLogDTOSeparatesUserAdminAndRootDetails(t *testing.T) {
 			UpstreamTaskID: "upstream-private",
 			NodeName:       "node-a",
 			Execution: &model.TaskExecutionSnapshot{
-				RequestID:   "request-public",
-				RequestPath: "/v1/documents",
+				RequestID:             "request-public",
+				RequestPath:           "/v1/documents",
+				UpstreamRequestID:     "up-submit-1",
+				PollUpstreamRequestID: "up-poll-2",
 				TaskPlugin: &model.TaskPluginSnapshot{
 					Key:     "document-parser",
 					Name:    "Document Parser",
@@ -51,6 +53,8 @@ func TestTaskLogDTOSeparatesUserAdminAndRootDetails(t *testing.T) {
 	assert.Equal(t, "https://plugins.example/author", adminView.AdminInfo.TaskPlugin.Author.URL)
 	assert.Equal(t, "request-public", adminView.AdminInfo.RequestID)
 	assert.Equal(t, "/v1/documents", adminView.AdminInfo.RequestPath)
+	assert.Equal(t, "up-submit-1", adminView.AdminInfo.UpstreamRequestID)
+	assert.Equal(t, "up-poll-2", adminView.AdminInfo.PollUpstreamRequestID)
 	assert.Nil(t, adminView.RootInfo)
 
 	rootView := tasksToDto([]*model.Task{task}, false, common.RoleRootUser)[0]

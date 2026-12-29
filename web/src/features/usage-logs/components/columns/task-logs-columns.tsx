@@ -49,6 +49,10 @@ function TaskDetailsCell(props: {
 }) {
   const { t } = useTranslation()
   const [dialogOpen, setDialogOpen] = useState(false)
+  const upstreamRequestId = props.isAdmin
+    ? props.log.admin_info?.poll_upstream_request_id ||
+      props.log.admin_info?.upstream_request_id
+    : undefined
 
   return (
     <>
@@ -69,6 +73,14 @@ function TaskDetailsCell(props: {
         {props.log.fail_reason ? (
           <span className='max-w-full truncate text-xs text-red-600 dark:text-red-400'>
             {translateServerText(t, props.log.fail_reason)}
+          </span>
+        ) : null}
+        {upstreamRequestId ? (
+          <span
+            className='text-muted-foreground max-w-full truncate font-mono text-[11px]'
+            title={upstreamRequestId}
+          >
+            {upstreamRequestId}
           </span>
         ) : null}
       </div>

@@ -879,16 +879,31 @@ export function useCommonLogsColumns(
             )
           }
 
+          const showUpstreamRequestId =
+            isAdmin &&
+            (log.type === 5 || log.type === 6) &&
+            Boolean(log.upstream_request_id)
+
           return (
             <>
-              <button
-                type='button'
-                className='group flex max-w-[200px] items-center gap-1 text-left text-xs'
-                onClick={() => setDialogOpen(true)}
-                title={t('Click to view full details')}
-              >
-                {detailPreview}
-              </button>
+              <div className='flex max-w-[200px] flex-col items-start gap-0.5'>
+                <button
+                  type='button'
+                  className='group flex max-w-full items-center gap-1 text-left text-xs'
+                  onClick={() => setDialogOpen(true)}
+                  title={t('Click to view full details')}
+                >
+                  {detailPreview}
+                </button>
+                {showUpstreamRequestId ? (
+                  <span
+                    className='text-muted-foreground max-w-full truncate font-mono text-[11px]'
+                    title={log.upstream_request_id}
+                  >
+                    {log.upstream_request_id}
+                  </span>
+                ) : null}
+              </div>
               <DetailsDialog
                 log={log}
                 isAdmin={isAdmin}

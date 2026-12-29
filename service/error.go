@@ -86,12 +86,22 @@ func ClaudeErrorWrapperLocal(err error, code string, statusCode int) *dto.Claude
 
 func RelayErrorHandler(ctx context.Context, resp *http.Response, showBodyWhenFail bool) (newApiErr *types.NewAPIError) {
 	newApiErr = types.InitOpenAIError(types.ErrorCodeBadResponseStatusCode, resp.StatusCode)
+	upstreamRequestID := common.ExtractUpstreamRequestIDFromHeader(resp.Header)
+	newApiErr.SetUpstreamRequestID(upstreamRequestID)
 
 	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return
 	}
 	CloseResponseBodyGracefully(resp)
+	if upstreamRequestID == "" {
+		upstreamRequestID = common.ExtractUpstreamRequestID(resp.Header, responseBody)
+	}
+	defer func() {
+		if upstreamRequestID != "" && newApiErr != nil {
+			newApiErr.SetUpstreamRequestID(upstreamRequestID)
+		}
+	}()
 	var errResponse dto.GeneralErrorResponse
 	responseBodyText := string(responseBody)
 	responseBodyPreview := common.LocalLogPreview(responseBodyText)

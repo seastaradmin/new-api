@@ -91,14 +91,29 @@ const (
 )
 
 type NewAPIError struct {
-	Err            error
-	RelayError     any
-	skipRetry      bool
-	recordErrorLog *bool
-	errorType      ErrorType
-	errorCode      ErrorCode
-	StatusCode     int
-	Metadata       json.RawMessage
+	Err               error
+	RelayError        any
+	skipRetry         bool
+	recordErrorLog    *bool
+	errorType         ErrorType
+	errorCode         ErrorCode
+	upstreamRequestID string
+	StatusCode        int
+	Metadata          json.RawMessage
+}
+
+func (e *NewAPIError) GetUpstreamRequestID() string {
+	if e == nil {
+		return ""
+	}
+	return e.upstreamRequestID
+}
+
+func (e *NewAPIError) SetUpstreamRequestID(id string) {
+	if e == nil {
+		return
+	}
+	e.upstreamRequestID = id
 }
 
 // Unwrap enables errors.Is / errors.As to work with NewAPIError by exposing the underlying error.

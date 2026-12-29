@@ -391,6 +391,9 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 	// or 202 Accepted, and parseSubmitResponse receives the exact status code.
 	if resp.StatusCode/100 != 2 {
 		responseBody, _ := io.ReadAll(resp.Body)
+		if upID := common.ExtractUpstreamRequestID(resp.Header, responseBody); upID != "" {
+			c.Set(common.UpstreamRequestIdKey, upID)
+		}
 		return nil, service.TaskErrorWrapper(fmt.Errorf("%s", string(responseBody)), "fail_to_fetch_task", resp.StatusCode, common.UpstreamAddresses(c)...)
 	}
 
@@ -402,6 +405,11 @@ func RelayTaskSubmit(c *gin.Context, info *relaycommon.RelayInfo) (*TaskSubmitRe
 	}
 	if parsed == nil {
 		return nil, service.TaskErrorWrapperLocal(errors.New("task adaptor returned an empty response"), "plugin_submit_response_invalid", http.StatusBadGateway)
+	}
+	if c.GetString(common.UpstreamRequestIdKey) == "" && len(parsed.TaskData) > 0 {
+		if upID := common.ExtractUpstreamRequestID(resp.Header, parsed.TaskData); upID != "" {
+			c.Set(common.UpstreamRequestIdKey, upID)
+		}
 	}
 
 	// 11. 提交后计费调整：让适配器根据上游实际返回调整 OtherRatios

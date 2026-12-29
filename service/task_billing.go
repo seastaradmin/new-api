@@ -230,6 +230,12 @@ func appendTaskLogInfo(task *model.Task, other *model.LogOther) {
 		other.SetPublic("result_discarded", true)
 	}
 	if task.PrivateData.Execution != nil {
+		if task.PrivateData.Execution.UpstreamRequestID != "" {
+			other.SetAdmin("upstream_request_id", task.PrivateData.Execution.UpstreamRequestID)
+		}
+		if task.PrivateData.Execution.PollUpstreamRequestID != "" {
+			other.SetAdmin("poll_upstream_request_id", task.PrivateData.Execution.PollUpstreamRequestID)
+		}
 		AppendTaskPluginAuditInfo(other, task.PrivateData.Execution.TaskPlugin)
 	}
 	if task.PrivateData.UpstreamTaskID == "" && task.PrivateData.NodeName == "" {
@@ -262,6 +268,18 @@ func taskModelName(task *model.Task) string {
 	return task.Properties.OriginModelName
 }
 
+func taskLogRequestIDs(task *model.Task) (string, string) {
+	if task == nil || task.PrivateData.Execution == nil {
+		return "", ""
+	}
+	exec := task.PrivateData.Execution
+	upstreamRequestID := exec.PollUpstreamRequestID
+	if upstreamRequestID == "" {
+		upstreamRequestID = exec.UpstreamRequestID
+	}
+	return exec.RequestID, upstreamRequestID
+}
+
 // RefundTaskQuota 统一的任务失败退款逻辑。
 // 当异步任务失败时，退还资金与令牌额度，并回减用户和渠道用量。
 // 返回资金来源是否已成功退还；失败时保留 quota，供显式重试或人工对账。
@@ -288,15 +306,18 @@ func RefundTaskQuota(ctx context.Context, task *model.Task, reason string) bool 
 	other := taskBillingOther(task)
 	other.SetPublic("task_id", task.TaskID)
 	other.SetPublic("reason", reason)
+	requestId, upstreamRequestId := taskLogRequestIDs(task)
 	model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
-		UserId:    task.UserId,
-		LogType:   model.LogTypeRefund,
-		ChannelId: task.ChannelId,
-		ModelName: taskModelName(task),
-		Quota:     quota,
-		TokenId:   task.PrivateData.TokenId,
-		Group:     task.Group,
-		Other:     other,
+		UserId:            task.UserId,
+		LogType:           model.LogTypeRefund,
+		ChannelId:         task.ChannelId,
+		ModelName:         taskModelName(task),
+		Quota:             quota,
+		TokenId:           task.PrivateData.TokenId,
+		Group:             task.Group,
+		RequestId:         requestId,
+		UpstreamRequestId: upstreamRequestId,
+		Other:             other,
 	})
 
 	// 5. 资金退款完成后再清除持久化标记。
@@ -367,17 +388,20 @@ func RecalculateTaskQuota(ctx context.Context, task *model.Task, actualQuota int
 	for _, clamp := range clamps {
 		attachQuotaSaturationToOther(other, clamp)
 	}
+	requestId, upstreamRequestId := taskLogRequestIDs(task)
 	model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
-		UserId:    task.UserId,
-		LogType:   logType,
-		Content:   []*common.Message{reason},
-		ChannelId: task.ChannelId,
-		ModelName: taskModelName(task),
-		Quota:     logQuota,
-		TokenId:   task.PrivateData.TokenId,
-		Group:     task.Group,
-		Other:     other,
-		NodeName:  task.PrivateData.NodeName,
+		UserId:            task.UserId,
+		LogType:           logType,
+		Content:           []*common.Message{reason},
+		ChannelId:         task.ChannelId,
+		ModelName:         taskModelName(task),
+		Quota:             logQuota,
+		TokenId:           task.PrivateData.TokenId,
+		Group:             task.Group,
+		RequestId:         requestId,
+		UpstreamRequestId: upstreamRequestId,
+		Other:             other,
+		NodeName:          task.PrivateData.NodeName,
 	})
 }
 

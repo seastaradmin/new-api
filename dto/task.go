@@ -80,9 +80,11 @@ type TaskPluginRuntimeInfo struct {
 }
 
 type TaskAdminInfo struct {
-	RequestID   string          `json:"request_id,omitempty"`
-	RequestPath string          `json:"request_path,omitempty"`
-	TaskPlugin  *TaskPluginInfo `json:"task_plugin,omitempty"`
+	RequestID             string          `json:"request_id,omitempty"`
+	RequestPath           string          `json:"request_path,omitempty"`
+	UpstreamRequestID     string          `json:"upstream_request_id,omitempty"`
+	PollUpstreamRequestID string          `json:"poll_upstream_request_id,omitempty"`
+	TaskPlugin            *TaskPluginInfo `json:"task_plugin,omitempty"`
 }
 
 type TaskRootInfo struct {

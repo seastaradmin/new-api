@@ -20,6 +20,7 @@ import { Shield01Icon, Wrench01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useTranslation } from 'react-i18next'
 
+import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
 import { StatusBadge } from '@/components/status-badge'
 import { Label } from '@/components/ui/label'
@@ -194,6 +195,44 @@ export function TaskDetailsDialog(props: TaskDetailsDialogProps) {
               <DetailRow
                 label={t('Request ID')}
                 value={props.log.admin_info.request_id}
+                mono
+              />
+            ) : null}
+            {props.log.admin_info?.upstream_request_id ? (
+              <DetailRow
+                label={t('Upstream Request ID')}
+                value={
+                  <span className='inline-flex max-w-full items-center gap-1'>
+                    <span className='min-w-0 break-all'>
+                      {props.log.admin_info.upstream_request_id}
+                    </span>
+                    <CopyButton
+                      value={props.log.admin_info.upstream_request_id}
+                      className='size-5'
+                      iconClassName='size-3'
+                      tooltip={t('Copy to clipboard')}
+                    />
+                  </span>
+                }
+                mono
+              />
+            ) : null}
+            {props.log.admin_info?.poll_upstream_request_id ? (
+              <DetailRow
+                label={t('Poll Upstream Request ID')}
+                value={
+                  <span className='inline-flex max-w-full items-center gap-1'>
+                    <span className='min-w-0 break-all'>
+                      {props.log.admin_info.poll_upstream_request_id}
+                    </span>
+                    <CopyButton
+                      value={props.log.admin_info.poll_upstream_request_id}
+                      className='size-5'
+                      iconClassName='size-3'
+                      tooltip={t('Copy to clipboard')}
+                    />
+                  </span>
+                }
                 mono
               />
             ) : null}

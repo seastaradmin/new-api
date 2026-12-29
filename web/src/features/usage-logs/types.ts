@@ -232,6 +232,8 @@ export interface LogOtherData {
     }
     // Reject / intercept reason (admin only)
     reject_reason?: string
+    upstream_request_id?: string
+    poll_upstream_request_id?: string
     task_plugin?: TaskPluginInfo
   }
   root_info?: {
@@ -438,6 +440,8 @@ export interface TaskLog {
   admin_info?: {
     request_id?: string
     request_path?: string
+    upstream_request_id?: string
+    poll_upstream_request_id?: string
     task_plugin?: TaskPluginInfo
   }
   root_info?: {

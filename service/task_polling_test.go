@@ -894,6 +894,7 @@ func TestSweepTimedOutTasksAtTheDefaultDeadline(t *testing.T) {
 
 type scriptedPollingAdaptor struct {
 	statusCode int
+	header     http.Header
 	body       []byte
 	fetchErr   error
 	parse      *relaycommon.TaskInfo
@@ -913,7 +914,11 @@ func (a *scriptedPollingAdaptor) FetchTask(string, string, *model.Task, string) 
 	if body == nil {
 		body = []byte(`{}`)
 	}
-	return &http.Response{StatusCode: code, Body: io.NopCloser(bytes.NewReader(body))}, nil
+	header := a.header
+	if header == nil {
+		header = make(http.Header)
+	}
+	return &http.Response{StatusCode: code, Header: header.Clone(), Body: io.NopCloser(bytes.NewReader(body))}, nil
 }
 func (a *scriptedPollingAdaptor) ParseTaskResult(*model.Task, *http.Response, []byte) (*relaycommon.TaskInfo, error) {
 	if a.parseErr != nil {
@@ -1083,6 +1088,94 @@ func TestUpdateVideoSingleTaskPollClassification(t *testing.T) {
 			} else {
 				assert.Equal(t, initialQuota, getUserQuota(t, userID))
 				assert.Equal(t, tokenRemain, getTokenRemainQuota(t, tokenID))
+			}
+		})
+	}
+}
+
+func TestUpdateVideoSingleTaskCapturesPollUpstreamRequestIDOnRefund(t *testing.T) {
+	cases := []struct {
+		name         string
+		statusCode   int
+		header       http.Header
+		body         string
+		parse        *relaycommon.TaskInfo
+		wantPollUpID string
+		wantLogUpID  string
+	}{
+		{
+			name:         "failure poll header ID overrides submit ID on refund log",
+			statusCode:   http.StatusOK,
+			header:       http.Header{"X-Request-Id": {"poll-hdr-1"}},
+			body:         `{"status":"failed"}`,
+			parse:        &relaycommon.TaskInfo{Status: model.TaskStatusFailure, Reason: "Image task failed"},
+			wantPollUpID: "poll-hdr-1",
+			wantLogUpID:  "poll-hdr-1",
+		},
+		{
+			name:         "not found poll body request_id persisted on refund log",
+			statusCode:   http.StatusNotFound,
+			body:         `{"request_id":"poll-body-404","message":"not found"}`,
+			wantPollUpID: "poll-body-404",
+			wantLogUpID:  "poll-body-404",
+		},
+		{
+			name:         "failure without poll ID falls back to submit upstream ID",
+			statusCode:   http.StatusOK,
+			body:         `{"status":"failed"}`,
+			parse:        &relaycommon.TaskInfo{Status: model.TaskStatusFailure, Reason: "Image task failed"},
+			wantPollUpID: "",
+			wantLogUpID:  "submit-up-1",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			truncate(t)
+			const userID, tokenID, channelID = 520, 520, 520
+			seedUser(t, userID, 10_000)
+			seedToken(t, tokenID, userID, "sk-poll-req-id", 7_000)
+			ch := &model.Channel{Id: channelID, Type: constant.ChannelTypeOpenAI, Name: "img", Key: "sk-test", Status: common.ChannelStatusEnabled}
+
+			task := makeTask(userID, channelID, 4_000, tokenID, BillingSourceWallet, 0)
+			task.TaskID = "task_poll_req_id"
+			task.PrivateData.UpstreamTaskID = "upstream_poll_req_id"
+			task.PrivateData.Execution = &model.TaskExecutionSnapshot{
+				RequestID:         "gw-req-1",
+				UpstreamRequestID: "submit-up-1",
+			}
+			require.NoError(t, model.DB.Create(task).Error)
+
+			adaptor := &scriptedPollingAdaptor{
+				statusCode: tc.statusCode,
+				header:     tc.header,
+				body:       []byte(tc.body),
+				parse:      tc.parse,
+			}
+			require.NoError(t, updateVideoSingleTask(context.Background(), adaptor, ch, task.GetUpstreamTaskID(), map[string]*model.Task{
+				task.GetUpstreamTaskID(): task,
+			}))
+
+			var persisted model.Task
+			require.NoError(t, model.DB.First(&persisted, task.ID).Error)
+			require.NotNil(t, persisted.PrivateData.Execution)
+			assert.Equal(t, tc.wantPollUpID, persisted.PrivateData.Execution.PollUpstreamRequestID)
+
+			log := getLastLog(t)
+			require.NotNil(t, log)
+			assert.Equal(t, model.LogTypeRefund, log.Type)
+			assert.Equal(t, "gw-req-1", log.RequestId)
+			assert.Equal(t, tc.wantLogUpID, log.UpstreamRequestId)
+
+			var other map[string]any
+			require.NoError(t, common.UnmarshalJsonStr(log.Other, &other))
+			adminInfo, ok := other["admin_info"].(map[string]any)
+			require.True(t, ok)
+			assert.Equal(t, "submit-up-1", adminInfo["upstream_request_id"])
+			if tc.wantPollUpID != "" {
+				assert.Equal(t, tc.wantPollUpID, adminInfo["poll_upstream_request_id"])
+			} else {
+				assert.NotContains(t, adminInfo, "poll_upstream_request_id")
 			}
 		})
 	}

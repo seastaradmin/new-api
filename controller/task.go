@@ -472,6 +472,8 @@ func tasksToDto(tasks []*model.Task, fillUser bool, viewerRole int) []*dto.TaskD
 			if execution := task.PrivateData.Execution; execution != nil {
 				adminInfo.RequestID = execution.RequestID
 				adminInfo.RequestPath = execution.RequestPath
+				adminInfo.UpstreamRequestID = execution.UpstreamRequestID
+				adminInfo.PollUpstreamRequestID = execution.PollUpstreamRequestID
 				if snapshot := execution.TaskPlugin; snapshot != nil {
 					adminInfo.TaskPlugin = &dto.TaskPluginInfo{
 						Key:     snapshot.Key,
@@ -486,7 +488,7 @@ func tasksToDto(tasks []*model.Task, fillUser bool, viewerRole int) []*dto.TaskD
 					}
 				}
 			}
-			if adminInfo.RequestID != "" || adminInfo.RequestPath != "" || adminInfo.TaskPlugin != nil {
+			if adminInfo.RequestID != "" || adminInfo.RequestPath != "" || adminInfo.UpstreamRequestID != "" || adminInfo.PollUpstreamRequestID != "" || adminInfo.TaskPlugin != nil {
 				item.AdminInfo = adminInfo
 			}
 		}

@@ -53,6 +53,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
 import { StatusBadge, type StatusBadgeProps } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
@@ -723,10 +724,65 @@ export function DetailsDialog(props: DetailsDialogProps) {
           {props.log.upstream_request_id && (
             <DetailRow
               label={t('Upstream Request ID')}
-              value={props.log.upstream_request_id}
+              value={
+                <span className='inline-flex max-w-full items-center gap-1'>
+                  <span className='min-w-0 break-all'>
+                    {props.log.upstream_request_id}
+                  </span>
+                  <CopyButton
+                    value={props.log.upstream_request_id}
+                    className='size-5'
+                    iconClassName='size-3'
+                    tooltip={t('Copy to clipboard')}
+                  />
+                </span>
+              }
               mono
             />
           )}
+          {props.isAdmin &&
+            adminInfo?.upstream_request_id &&
+            adminInfo.upstream_request_id !== props.log.upstream_request_id && (
+              <DetailRow
+                label={t('Upstream Request ID')}
+                value={
+                  <span className='inline-flex max-w-full items-center gap-1'>
+                    <span className='min-w-0 break-all'>
+                      {adminInfo.upstream_request_id}
+                    </span>
+                    <CopyButton
+                      value={adminInfo.upstream_request_id}
+                      className='size-5'
+                      iconClassName='size-3'
+                      tooltip={t('Copy to clipboard')}
+                    />
+                  </span>
+                }
+                mono
+              />
+            )}
+          {props.isAdmin &&
+            adminInfo?.poll_upstream_request_id &&
+            adminInfo.poll_upstream_request_id !==
+              props.log.upstream_request_id && (
+              <DetailRow
+                label={t('Poll Upstream Request ID')}
+                value={
+                  <span className='inline-flex max-w-full items-center gap-1'>
+                    <span className='min-w-0 break-all'>
+                      {adminInfo.poll_upstream_request_id}
+                    </span>
+                    <CopyButton
+                      value={adminInfo.poll_upstream_request_id}
+                      className='size-5'
+                      iconClassName='size-3'
+                      tooltip={t('Copy to clipboard')}
+                    />
+                  </span>
+                }
+                mono
+              />
+            )}
 
           {props.isAdmin && props.log.channel > 0 && (
             <DetailRow
